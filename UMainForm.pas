@@ -100,6 +100,8 @@ type
     procedure UpDownValue;
     procedure PanelShow(b: boolean);
     procedure MyExcept(Sender: TObject; E: Exception);
+    function AlignedMax: Integer;
+    procedure SyncIncrementLabel;
   public
 
   end;
@@ -125,17 +127,22 @@ begin
 end;
 
 procedure TMainForm.btn_down_scrollClick(Sender: TObject);
+var a: Integer;
 begin
-  if (NowValue-Increment)>=0 then NowValue:=NowValue-Increment else exit;
+  a:=AlignedMax;
+  if NowValue=MaxValue then NowValue:=a
+  else if NowValue>a then NowValue:=a
+  else if NowValue>=Increment then NowValue:=NowValue-Increment
+  else exit;
   SpinEdit1.Text:=IntToStr(NowValue);
   UpDownValue;
-  LabelIncrement.Caption:=IntToStr((NowValue div Increment)*Increment);
+  SyncIncrementLabel;
 end;
 
 procedure TMainForm.btn_payClick(Sender: TObject);
 begin
   NowValue:=StrToInt(SpinEdit1.Text);
-  if (NowValue mod Increment)<>0 then NowValue:=(NowValue div Increment)*Increment;
+  if (NowValue<>MaxValue) and ((NowValue mod Increment)<>0) then NowValue:=(NowValue div Increment)*Increment;
   if NowValue<=MaxValue then SpinEdit1.Text:=IntToStr(NowValue) else
    begin
     NowValue:=MaxValue;
@@ -148,11 +155,18 @@ begin
 end;
 
 procedure TMainForm.btn_up_scrollClick(Sender: TObject);
+var a, n: Integer;
 begin
-  if (NowValue+Increment)<=MaxValue then NowValue:=NowValue+Increment else exit;
+  a:=AlignedMax;
+  if NowValue>=MaxValue then exit;
+  n:=NowValue+Increment;
+  if n<=a then NowValue:=n
+  else if (NowValue=a) and (MaxValue>a) then NowValue:=MaxValue
+  else if NowValue<MaxValue then NowValue:=MaxValue
+  else exit;
   SpinEdit1.Text:=IntToStr(NowValue);
   UpDownValue;
-  LabelIncrement.Caption:=IntToStr((NowValue div Increment)*Increment);
+  SyncIncrementLabel;
 end;
 
 procedure TMainForm.calc_click_2(key: Integer);
@@ -404,14 +418,14 @@ end;
 procedure TMainForm.TestMax;
 begin
   NowValue:=StrToInt(SpinEdit1.Text);
-  {if (NowValue > Increment)and((NowValue mod Increment)<>0) then }LabelIncrement.Caption:=IntToStr((NowValue div Increment)*Increment);
-
   if NowValue<=MaxValue then SpinEdit1.Text:=IntToStr(NowValue) else
    begin
     NowValue:=MaxValue;
     SpinEdit1.Text:=IntToStr(NowValue);
+    SyncIncrementLabel;
     exit;
    end;
+  SyncIncrementLabel;
   UpDownValue;
 {
   if (StrToInt(SpinEdit1.Text))<=MaxValue then NowValue:=StrToInt(SpinEdit1.Text)
@@ -425,6 +439,17 @@ begin
   LabelCash.Caption:=MyJSONParser.CashPurchase;
   LabelScores2.Caption:=IntToStr(trunc(StrToFloat(MyJSONParser.ScoresCustomer)));
   if (SpinEdit1.Text<>'0')or(SpinEdit1.Text<>'') then LabelScores2.Caption:=IntToStr(trunc(StrToFloat(MyJSONParser.ScoresCustomer)))+' - '+SpinEdit1.Text;
+end;
+
+function TMainForm.AlignedMax: Integer;
+begin
+  if Increment>0 then Result:=(MaxValue div Increment)*Increment else Result:=MaxValue;
+end;
+
+procedure TMainForm.SyncIncrementLabel;
+begin
+  if NowValue=MaxValue then LabelIncrement.Caption:=IntToStr(MaxValue)
+  else LabelIncrement.Caption:=IntToStr((NowValue div Increment)*Increment);
 end;
 
 procedure TMainForm.btn11Click(Sender: TObject);
