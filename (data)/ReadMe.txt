@@ -1,3 +1,25 @@
+https://admin.uds.app/admin/operations?r=1&beginDate=2026-07-14T00:00:00.000Z&endDate=2026-07-14T23:59:59.999Z
+
+Логин: support@paloma365.com
+Пароль: Paloma365!
+
+idCompany
+549756220679
+token
+NDk4OTM0MTAtNzQ3Mi00NzY2LWI5OGYtMDgzNGM0ZTFjOWRh
+
+
+
+
+
+
+
+
+
+https://docs.uds.app/
+https://uds.omnidesk.ru/l_rus/knowledge_base/item/284772?sid=62033
+
+
 https://udsgame.com/api-docs/partner
 https://udsgame.com/api-docs/partner?_escaped_fragment_=/partner/post_purchase#!/partner/post_purchase
 https://udsgame.com/static/ru/
