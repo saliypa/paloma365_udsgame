@@ -1,0 +1,106 @@
+# UDS Partner API v2 — коллекция запросов
+# Формат: VS Code REST Client / JetBrains HTTP Client (.http).
+#
+# На период разработки держим реальные креды прямо здесь (проект не опубликован).
+# УДАЛИТЬ перед первым коммитом/публикацией; apiKey также стоит перевыпустить.
+# Штатное хранилище в рантайме — реестр HKCU\Software\Paloma365\API UDSGame.
+
+@baseUrl   = https://api.uds.app/partner/v2
+@companyId = 549756220679
+@apiKey    = <вставьте_apiKey>   # ключ у вас есть — одна строка
+
+# Значения для примеров (подставьте свои)
+@total     = 1000
+@code      = 000000
+@uid       = 00000000-0000-0000-0000-000000000000
+@opId      = 0
+
+### 1. Тест связи / настройки компании
+GET {{baseUrl}}/settings
+Accept: application/json
+Accept-Charset: utf-8
+Authorization: Basic {{companyId}}:{{apiKey}}
+X-Origin-Request-Id: {{$guid}}
+X-Timestamp: {{$datetime iso8601}}
+
+### 2. Список клиентов
+GET {{baseUrl}}/customers?max=20
+Accept: application/json
+Accept-Charset: utf-8
+Authorization: Basic {{companyId}}:{{apiKey}}
+X-Origin-Request-Id: {{$guid}}
+X-Timestamp: {{$datetime iso8601}}
+
+### 3. Список операций (новейшие сверху; max <= 50; пагинация offset)
+GET {{baseUrl}}/operations?max=50
+Accept: application/json
+Accept-Charset: utf-8
+Authorization: Basic {{companyId}}:{{apiKey}}
+X-Origin-Request-Id: {{$guid}}
+X-Timestamp: {{$datetime iso8601}}
+
+### 4. Поиск клиента по коду на оплату (даёт uid + расчёт; код НЕ тратит)
+GET {{baseUrl}}/customers/find?code={{code}}&total={{total}}
+Accept: application/json
+Accept-Charset: utf-8
+Authorization: Basic {{companyId}}:{{apiKey}}
+X-Origin-Request-Id: {{$guid}}
+X-Timestamp: {{$datetime iso8601}}
+
+### 5. Расчёт списания — ВСЕГДА с code (без него maxPoints=0!). calc код НЕ тратит
+POST {{baseUrl}}/operations/calc
+Accept: application/json
+Accept-Charset: utf-8
+Content-Type: application/json
+Authorization: Basic {{companyId}}:{{apiKey}}
+X-Origin-Request-Id: {{$guid}}
+X-Timestamp: {{$datetime iso8601}}
+
+{
+  "code": "{{code}}",
+  "participant": { "uid": "{{uid}}" },
+  "receipt": { "total": {{total}}, "points": 50 }
+}
+
+### 6. Продажа + НАЧИСЛЕНИЕ (points=0) — можно по uid, без кода
+POST {{baseUrl}}/operations
+Accept: application/json
+Accept-Charset: utf-8
+Content-Type: application/json
+Authorization: Basic {{companyId}}:{{apiKey}}
+X-Origin-Request-Id: {{$guid}}
+X-Timestamp: {{$datetime iso8601}}
+
+{
+  "participant": { "uid": "{{uid}}" },
+  "nonce": "{{$guid}}",
+  "cashier": { "externalId": "api-test", "name": "API Test" },
+  "receipt": { "total": {{total}}, "cash": {{total}}, "points": 0 }
+}
+
+### 7. Продажа + СПИСАНИЕ (по коду; cash из шага 5; nonce = идемпотентность)
+POST {{baseUrl}}/operations
+Accept: application/json
+Accept-Charset: utf-8
+Content-Type: application/json
+Authorization: Basic {{companyId}}:{{apiKey}}
+X-Origin-Request-Id: {{$guid}}
+X-Timestamp: {{$datetime iso8601}}
+
+{
+  "code": "{{code}}",
+  "nonce": "{{$guid}}",
+  "cashier": { "externalId": "api-test", "name": "API Test" },
+  "receipt": { "total": {{total}}, "cash": 950, "points": 50 }
+}
+
+### 8. Возврат операции (полный — тело {}; частичный — partialAmount)
+POST {{baseUrl}}/operations/{{opId}}/refund
+Accept: application/json
+Accept-Charset: utf-8
+Content-Type: application/json
+Authorization: Basic {{companyId}}:{{apiKey}}
+X-Origin-Request-Id: {{$guid}}
+X-Timestamp: {{$datetime iso8601}}
+
+{ "partialAmount": 100.0 }

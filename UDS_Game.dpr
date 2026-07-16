@@ -1,94 +1,74 @@
+﻿{ Плагин лояльности UDS для кассы Paloma365.
+  Работает с UDS Partner API v2 (https://docs.uds.app/).
+
+  Экспортируемый контракт с кассой не менялся:
+    MyPlugin              — инициализация плагина
+    UDS_Game_SetLoginData — окно настроек
+    Loyalty_IntMain       — провести операцию по чеку }
 library UDS_Game;
 
 uses
-  SysUtils,
-  Classes,
-  Dialogs,
-  Windows,
-  Forms,
-  ComObj,
-  Variants,
-  Vcl.Graphics,
-  UFunc in 'UFunc.pas',
+  Winapi.Windows,
+  System.SysUtils,
+  System.Classes,
+  Vcl.Forms,
   UConst in 'UConst.pas',
-  UMyTJSONParser in 'UMyTJSONParser.pas',
+  Uds.Types in 'Uds.Types.pas',
+  Uds.Client in 'Uds.Client.pas',
+  Uds.Settings in 'Uds.Settings.pas',
+  UFunc in 'UFunc.pas',
   UFormPas in 'UFormPas.pas' {FormPas: TAdvMetroForm},
-  MyCrypt in 'MyCrypt.pas',
   UMainForm in 'UMainForm.pas' {MainForm};
 
 {$R *.res}
 
-function IntSetLoginData(AppHandle: THandle):boolean; StdCall;
+/// <summary>Окно настроек: ID компании, API-ключ.</summary>
+function IntSetLoginData(AppHandle: THandle): Boolean; stdcall;
 begin
-  Result:=False;
- try
-  MyGreatFormModal(FormPas,TFormPas);
-  Result:=True;
- except
- end;
+  //Result := False;
+  try
+    Application.Handle := AppHandle;
+    FormPas := TFormPas.Create(Application);
+    try
+      FormPas.ShowModal;
+      Result := True;
+    finally
+      FreeAndNil(FormPas);
+    end;
+  except
+    Result := False;
+  end;
 end;
 
-////////////////////
-function IntMain(AppHandle: THandle;Total:string;Executor:string):TMyResultStrings; StdCall;
-var
-   tempTotal:real;
+/// <summary>Основной сценарий: сумма чека + кассир -> сумма к оплате.</summary>
+function IntMain(AppHandle: THandle; Total: string; Executor: string): TMyResultStrings; stdcall;
 begin
-  SetLength(Result, 2);
-  If MyFirstRun then
-   begin
+  if MyFirstRun then
+  begin
     IntSetLoginData(AppHandle);
-    Result[0]:='Error';
-    Result[1]:=sFirstRun;
-    exit;
-   end;
-
-  try
-   tempTotal:=StrToFloat(Total);
-   tempTotal:=round(tempTotal * 100)/100;
-   tempTotal:=RoundUp(tempTotal);
-  except
-    Result[0]:='Error';
-    Result[1]:=sNoMoney;
-    exit;
+    SetLength(Result, 2);
+    Result[0] := sError;
+    Result[1] := sFirstRun;
+    Exit;
   end;
 
-  Result:=MyRunMain(AppHandle,FloatToStr(tempTotal),Executor);
+  Result := MyRunMain(AppHandle, Total, Executor);
 end;
-////////////////////
 
-procedure MyPlugin0001(AppHandle: THandle); StdCall;
-var
- s:String;
- i:word;
+procedure MyPlugin0001(AppHandle: THandle); stdcall;
 begin
-// Result:=True;
- try
-   s:=My_Dll_Path;
-   for i:=Length(s) downto 1 do
-       if Copy(s,i,1)<>'\' then Delete(s,i,1)
-                           else break;
-   MyName;
-   Application.Handle := AppHandle;
- except
-  //Result:=False;
- end;
-
- end;
-
+  try
+    MyName;
+    Application.Handle := AppHandle;
+  except
+    // касса не должна падать из-за плагина
+  end;
+end;
 
 exports
-    MyPlugin0001 name 'MyPlugin',
-    IntSetLoginData name 'UDS_Game_SetLoginData',
-    IntMain name 'Loyalty_IntMain';
+  MyPlugin0001 name 'MyPlugin',
+  IntSetLoginData name 'UDS_Game_SetLoginData',
+  IntMain name 'Loyalty_IntMain';
 
 begin
-
 end.
-
-
-
-
-
-
-
- 

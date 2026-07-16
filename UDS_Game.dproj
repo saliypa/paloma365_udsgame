@@ -73,14 +73,14 @@
         <DCC_DebugInformation>0</DCC_DebugInformation>
     </PropertyGroup>
     <PropertyGroup Condition="'$(Cfg_1_Win32)'!=''">
-        <VerInfo_Release>3</VerInfo_Release>
         <VerInfo_IncludeVerInfo>true</VerInfo_IncludeVerInfo>
         <VerInfo_Locale>1033</VerInfo_Locale>
-        <VerInfo_Keys>CompanyName=Paloma365;FileVersion=1.0.3.0;InternalName=;LegalCopyright=Paloma365;LegalTrademarks=;OriginalFilename=;ProductVersion=1.0.3.0;Comments=;ProgramID=com.embarcadero.$(MSBuildProjectName);FileDescription=$(MSBuildProjectName);ProductName=$(MSBuildProjectName)</VerInfo_Keys>
+        <VerInfo_Keys>CompanyName=Paloma365;FileVersion=1.1.0.0;InternalName=;LegalCopyright=Paloma365;LegalTrademarks=;OriginalFilename=;ProductVersion=1.1.0.0;Comments=;ProgramID=com.paloma365.$(MSBuildProjectName);FileDescription=$(MSBuildProjectName);ProductName=$(MSBuildProjectName)</VerInfo_Keys>
         <DCC_ExeOutput>C:\paloma365_release\pre-release\unpack\Loyalty_Plugins\UDS_Game</DCC_ExeOutput>
         <Debugger_HostApplication>C:\paloma365_debug\Win32\Debug\MainLigth.exe</Debugger_HostApplication>
         <VerInfo_DLL>true</VerInfo_DLL>
         <AppDPIAwarenessMode>none</AppDPIAwarenessMode>
+        <VerInfo_MinorVer>1</VerInfo_MinorVer>
     </PropertyGroup>
     <PropertyGroup Condition="'$(Cfg_2)'!=''">
         <DCC_Define>DEBUG;$(DCC_Define)</DCC_Define>
@@ -103,14 +103,15 @@
         <DelphiCompile Include="$(MainSource)">
             <MainSource>MainSource</MainSource>
         </DelphiCompile>
-        <DCCReference Include="UFunc.pas"/>
         <DCCReference Include="UConst.pas"/>
-        <DCCReference Include="UMyTJSONParser.pas"/>
+        <DCCReference Include="Uds.Types.pas"/>
+        <DCCReference Include="Uds.Client.pas"/>
+        <DCCReference Include="Uds.Settings.pas"/>
+        <DCCReference Include="UFunc.pas"/>
         <DCCReference Include="UFormPas.pas">
             <Form>FormPas</Form>
             <DesignClass>TAdvMetroForm</DesignClass>
         </DCCReference>
-        <DCCReference Include="MyCrypt.pas"/>
         <DCCReference Include="UMainForm.pas">
             <Form>MainForm</Form>
             <FormType>dfm</FormType>

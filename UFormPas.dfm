@@ -3,8 +3,8 @@ object FormPas: TFormPas
   Top = 200
   BorderStyle = bsNone
   Caption = 'API UDSGame'
-  ClientHeight = 180
-  ClientWidth = 307
+  ClientHeight = 228
+  ClientWidth = 502
   Color = clWhite
   Constraints.MinHeight = 26
   Constraints.MinWidth = 100
@@ -3142,9 +3142,7 @@ object FormPas: TFormPas
     00000000000000000000000000F007AC41E003AC41C001AC418000AC410000AC
     410000AC410000AC410000AC410000AC410000AC410000AC410000AC410001AC
     418003AC418003AC41E00FAC41}
-  OldCreateOrder = False
   Position = poScreenCenter
-  OnClose = AdvMetroFormClose
   OnCreate = AdvMetroFormCreate
   OnShow = AdvMetroFormShow
   Appearance.SystemIconColor = clBlack
@@ -3167,7 +3165,6 @@ object FormPas: TFormPas
   Appearance.TextColor = clBlack
   Appearance.ProgressColor = 13400617
   Text = ''
-  PixelsPerInch = 96
   TextHeight = 13
   object Edit5: TEdit
     Left = 0
@@ -3181,28 +3178,48 @@ object FormPas: TFormPas
     Font.Style = []
     ParentFont = False
     TabOrder = 1
-    Text = 'https://udsgame.com/v1/partner'
+    Text = 'https://api.uds.app/partner/v2'
     Visible = False
-    OnEnter = Edit5Enter
   end
   object Panel1: TPanel
     Left = 0
-    Top = 26
-    Width = 307
-    Height = 154
+    Top = 0
+    Width = 502
+    Height = 228
     Align = alClient
     BevelOuter = bvNone
     Color = clWhite
     ParentBackground = False
     TabOrder = 0
-    ExplicitTop = 164
-    ExplicitWidth = 301
-    ExplicitHeight = 132
-    object lbl1: TLabel
+    ExplicitWidth = 307
+    ExplicitHeight = 226
+    object lblCompanyId: TLabel
       AlignWithMargins = True
       Left = 10
       Top = 0
-      Width = 297
+      Width = 492
+      Height = 24
+      Margins.Left = 10
+      Margins.Top = 0
+      Margins.Right = 0
+      Margins.Bottom = 0
+      Align = alTop
+      Alignment = taCenter
+      Caption = 'ID '#1050#1054#1052#1055#1040#1053#1048#1048
+      Font.Charset = RUSSIAN_CHARSET
+      Font.Color = 10120775
+      Font.Height = -21
+      Font.Name = 'Arial'
+      Font.Style = []
+      Font.Quality = fqClearTypeNatural
+      ParentFont = False
+      ExplicitWidth = 146
+    end
+    object lbl1: TLabel
+      AlignWithMargins = True
+      Left = 10
+      Top = 55
+      Width = 492
       Height = 24
       Margins.Left = 10
       Margins.Top = 0
@@ -3218,12 +3235,50 @@ object FormPas: TFormPas
       Font.Style = []
       Font.Quality = fqClearTypeNatural
       ParentFont = False
-      ExplicitWidth = 81
+      ExplicitWidth = 82
+    end
+    object edCompanyId: TAdvEdit
+      Left = 0
+      Top = 24
+      Width = 502
+      Height = 31
+      AutoFocus = True
+      EditAlign = eaCenter
+      EmptyTextStyle = []
+      FocusColor = clWhite
+      LabelPosition = lpBottomCenter
+      LabelFont.Charset = RUSSIAN_CHARSET
+      LabelFont.Color = clWindowText
+      LabelFont.Height = -16
+      LabelFont.Name = 'Arial'
+      LabelFont.Style = []
+      Lookup.Font.Charset = DEFAULT_CHARSET
+      Lookup.Font.Color = clWindowText
+      Lookup.Font.Height = -11
+      Lookup.Font.Name = 'Arial'
+      Lookup.Font.Style = []
+      Lookup.Separator = ';'
+      Align = alTop
+      AutoSize = False
+      CanUndo = False
+      Color = 15658734
+      Font.Charset = RUSSIAN_CHARSET
+      Font.Color = 10120775
+      Font.Height = -20
+      Font.Name = 'Arial'
+      Font.Style = []
+      Font.Quality = fqClearTypeNatural
+      ParentFont = False
+      TabOrder = 3
+      Text = ''
+      Visible = True
+      Version = '4.0.4.4'
+      ExplicitWidth = 307
     end
     object AdvGlowButton1: TAdvSmoothButton
       Left = 0
-      Top = 115
-      Width = 307
+      Top = 189
+      Width = 502
       Height = 39
       Align = alBottom
       Appearance.Alignment = taLeftJustify
@@ -3271,18 +3326,17 @@ object FormPas: TFormPas
         D5EEA3A1DF917F27E954D2E05F8877F251DAFB2FE81908C5D7003E5C1AD1D6C8
         689D0000000049454E44AE426082}
       TabOrder = 0
-      Version = '2.1.1.5'
+      Version = '2.2.3.1'
       OnClick = ButtonMySQLClick
-      ExplicitLeft = 1
-      ExplicitTop = 127
-      ExplicitWidth = 281
-      TMSStyle = 20
+      ExplicitTop = 187
+      ExplicitWidth = 307
+      TMSStyle = 8
     end
     object AdvGlowButton3: TAdvSmoothButton
       AlignWithMargins = True
       Left = 0
-      Top = 63
-      Width = 307
+      Top = 118
+      Width = 502
       Height = 40
       Margins.Left = 0
       Margins.Top = 8
@@ -3347,17 +3401,15 @@ object FormPas: TFormPas
         4A298E10FA1C45D1A3C9C9C95A163EA2FDFF393D68013F070036D0899CF4DC7F
         A20000000049454E44AE426082}
       TabOrder = 1
-      Version = '2.1.1.5'
+      Version = '2.2.3.1'
       OnClick = pnl_nextClick
-      ExplicitLeft = 50
-      ExplicitTop = 48
-      ExplicitWidth = 200
-      TMSStyle = 20
+      ExplicitWidth = 307
+      TMSStyle = 8
     end
     object Edit4: TAdvEdit
       Left = 0
-      Top = 24
-      Width = 307
+      Top = 79
+      Width = 502
       Height = 31
       AutoFocus = True
       EditAlign = eaCenter
@@ -3381,7 +3433,7 @@ object FormPas: TFormPas
       Color = 15658734
       Font.Charset = RUSSIAN_CHARSET
       Font.Color = 10120775
-      Font.Height = -20
+      Font.Height = -13
       Font.Name = 'Arial'
       Font.Style = []
       Font.Quality = fqClearTypeNatural
@@ -3389,7 +3441,8 @@ object FormPas: TFormPas
       TabOrder = 2
       Text = ''
       Visible = True
-      Version = '3.4.1.1'
+      Version = '4.0.4.4'
+      ExplicitTop = 82
     end
   end
 end

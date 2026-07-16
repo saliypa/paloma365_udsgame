@@ -1,17 +1,25 @@
+﻿{ Экран кассира.
+
+  Главное отличие от версии под API v1: плагин больше НЕ считает скидку сам.
+  UDS требует, чтобы cash для POST /operations был получен из POST /operations/calc
+  («не рассчитывайте его вручную»), поэтому весь прежний CashPurchaseCalc удалён,
+  а суммы берутся из ответа сервера.
+
+  Идентификация клиента: код на оплату вводится один раз (GET /customers/find),
+  дальше пересчёт идёт по uid — так одноразовый код не «сгорает» на промежуточных
+  пересчётах, и только финальная операция проводится по коду. }
 unit UMainForm;
 
 interface
 
 uses
-  Winapi.Windows, Winapi.Messages, System.SysUtils, System.Variants, System.Classes, Vcl.Graphics,
-  Vcl.Controls, Vcl.Forms, Vcl.Dialogs,Keyboard, Vcl.ExtCtrls,
-  Vcl.StdCtrls, FireDAC.Stan.Intf, FireDAC.Stan.Option,
-  FireDAC.Stan.Param, FireDAC.Stan.Error, FireDAC.DatS, FireDAC.Phys.Intf,
-  FireDAC.DApt.Intf, FireDAC.Stan.Async, FireDAC.DApt, Data.DB,
-  FireDAC.Comp.DataSet, FireDAC.Comp.Client,
-  Vcl.Imaging.pngimage, AdvSmoothTouchKeyBoard,
-  AdvAppStyler, AdvSmoothButton, AdvPanel, AdvGroupBox, AdvEdit,
-  PictureContainer, Vcl.Buttons, AdvLabel;
+  Winapi.Windows, Winapi.Messages, System.SysUtils, System.Classes, System.Math,
+  System.UITypes,
+  Vcl.Graphics, Vcl.Controls, Vcl.Forms, Vcl.Dialogs, Vcl.ExtCtrls, Vcl.StdCtrls,
+  Vcl.Buttons, Vcl.Imaging.pngimage,
+  AdvSmoothTouchKeyBoard, AdvAppStyler, AdvSmoothButton, AdvPanel, AdvGroupBox,
+  AdvEdit, PictureContainer, AdvLabel,
+  Uds.Types, Uds.Client;
 
 type
   TMainForm = class(TForm)
@@ -19,7 +27,6 @@ type
     LabelTotal: TLabel;
     PanelBack: TAdvPanel;
     Panel2: TAdvPanel;
-    qPayTypes: TFDQuery;
     Panel3: TAdvPanel;
     Label4: TLabel;
     btn_cancel: TAdvSmoothButton;
@@ -34,8 +41,6 @@ type
     btn2: TSpeedButton;
     KeyButton1: TAdvPanel;
     btn3: TSpeedButton;
-    KeyButton12: TAdvPanel;
-    btn4: TSpeedButton;
     KeyButton10: TAdvPanel;
     btn5: TSpeedButton;
     KeyButton6: TAdvPanel;
@@ -78,383 +83,564 @@ type
     SpinEdit1: TAdvEdit;
     Label6: TLabel;
     LabelIncrement: TLabel;
-    procedure FormActivate(Sender: TObject);
-    procedure edt_out_sumClick(Sender: TObject);
-    procedure edt_in_sumClick(Sender: TObject);
+    procedure FormCreate(Sender: TObject);
     procedure FormShow(Sender: TObject);
-    procedure btn_cancelClick(Sender: TObject);
+    procedure FormActivate(Sender: TObject);
     procedure FormResize(Sender: TObject);
     procedure btn11Click(Sender: TObject);
+    procedure btn_cancelClick(Sender: TObject);
     procedure btn_payClick(Sender: TObject);
     procedure btn_up_scrollClick(Sender: TObject);
     procedure btn_down_scrollClick(Sender: TObject);
     procedure edt_resultKeyPress(Sender: TObject; var Key: Char);
-    procedure FormCreate(Sender: TObject);
-    procedure SpinEdit1KeyUp(Sender: TObject; var Key: Word;
-      Shift: TShiftState);
+    procedure SpinEdit1KeyUp(Sender: TObject; var Key: Word; Shift: TShiftState);
   private
-    { Private declarations }
-    procedure calc_click_2(key:Integer);
-    procedure PostCode;
-    procedure TestMax;
-    procedure UpDownValue;
-    procedure PanelShow(b: boolean);
-    procedure MyExcept(Sender: TObject; E: Exception);
-    function AlignedMax: Integer;
-    procedure SyncIncrementLabel;
+    FClient: TUdsClient;
+    FTotal: Currency;
+    FCashier: string;
+    FCode: string;
+    FNonce: string;
+    FCustomer: TUdsCustomer;
+    FCalc: TUdsPurchaseCalc;
+    FMaxPoints: Currency;
+    FPoints: Currency;
+    FStep: Currency;
+    FCalcTimer: TTimer;
+    FSuccess: Boolean;
+    FError: string;
+    FCash: Currency;
+
+    procedure KeyPress2(AKey: Integer);
+    function KeyPanels: TArray<TAdvPanel>;
+    procedure StyleKeypad;
+    procedure LayoutKeypad;
+    procedure LookupCustomer;
+    procedure SetPoints(const AValue: Currency);
+    procedure ScheduleRecalc;
+    procedure DoRecalc(Sender: TObject);
+    procedure Recalc;
+    procedure RefreshCustomerView;
+    procedure RefreshMoneyView;
+    procedure ShowCustomerPanel(AVisible: Boolean);
+    procedure HandleApiError(E: Exception);
+    procedure ResetCustomer;
+    function Busy(AValue: Boolean): Boolean;
   public
-
+    destructor Destroy; override;
+    /// <summary>Провести операцию. True — операция проведена, ACash — сумма к оплате.</summary>
+    class function Execute(const ATotal: Currency; const ACashier: string;
+      out ACash: Currency; out AError: string): Boolean;
   end;
-
 
 var
   MainForm: TMainForm;
-  MaxValue:Integer;
-  Increment:Integer;
-  NowValue:Integer;
-
 
 implementation
 
- uses  UConst, UFunc,UFormPas;
+uses
+  UConst, UFunc;
 
 {$R *.dfm}
 
+const
+  { Пересчёт на сервере — сетевой вызов, поэтому не дёргаем его на каждое
+    нажатие, а ждём, пока кассир перестанет крутить значение. }
+  RECALC_DELAY_MS = 350;
 
-procedure TMainForm.btn_cancelClick(Sender: TObject);
+  { Оформление клавиш — как в примере из Trash: плоская светло-серая заливка
+    без градиента и шрифт Segoe UI вместо устаревшего Arial. }
+  KEY_FACE_COLOR = TColor(16184563); // #F3F4F6, тот же цвет, что и в образце
+  KEY_FONT_NAME  = 'Segoe UI';
+
+class function TMainForm.Execute(const ATotal: Currency; const ACashier: string;
+  out ACash: Currency; out AError: string): Boolean;
+var
+  Form: TMainForm;
 begin
-  self.Close;
-end;
+  ACash := 0;
+  AError := sError;
 
-procedure TMainForm.btn_down_scrollClick(Sender: TObject);
-var a: Integer;
-begin
-  a:=AlignedMax;
-  if NowValue=MaxValue then NowValue:=a
-  else if NowValue>a then NowValue:=a
-  else if NowValue>=Increment then NowValue:=NowValue-Increment
-  else exit;
-  SpinEdit1.Text:=IntToStr(NowValue);
-  UpDownValue;
-  SyncIncrementLabel;
-end;
+  Form := TMainForm.Create(Application);
+  try
+    Form.FTotal := ATotal;
+    Form.FCashier := ACashier;
+    Form.ShowModal;
 
-procedure TMainForm.btn_payClick(Sender: TObject);
-begin
-  NowValue:=StrToInt(SpinEdit1.Text);
-  if (NowValue<>MaxValue) and ((NowValue mod Increment)<>0) then NowValue:=(NowValue div Increment)*Increment;
-  if NowValue<=MaxValue then SpinEdit1.Text:=IntToStr(NowValue) else
-   begin
-    NowValue:=MaxValue;
-    SpinEdit1.Text:=IntToStr(NowValue);
-    exit;
-   end;
-  UpDownValue;
- if MyJSONParser.PostPurchaseOperation then MyJSONParser.ErrorStatus:=sOK;
- Self.Close;
-end;
-
-procedure TMainForm.btn_up_scrollClick(Sender: TObject);
-var a, n: Integer;
-begin
-  a:=AlignedMax;
-  if NowValue>=MaxValue then exit;
-  n:=NowValue+Increment;
-  if n<=a then NowValue:=n
-  else if (NowValue=a) and (MaxValue>a) then NowValue:=MaxValue
-  else if NowValue<MaxValue then NowValue:=MaxValue
-  else exit;
-  SpinEdit1.Text:=IntToStr(NowValue);
-  UpDownValue;
-  SyncIncrementLabel;
-end;
-
-procedure TMainForm.calc_click_2(key: Integer);
-  procedure add_key(k:string);
-  begin
-    if (ActiveControl is TAdvEdit) then
-     begin
-      (ActiveControl as TAdvEdit).Text:=(ActiveControl as TAdvEdit).Text+k;
-      (ActiveControl as TAdvEdit).SelLength:=0;
-      (ActiveControl as TAdvEdit).SelStart:=Length((ActiveControl as TAdvEdit).Text);
-     end;
+    Result := Form.FSuccess;
+    ACash := Form.FCash;
+    AError := Form.FError;
+  finally
+    Form.Free;
   end;
-  procedure del_key;
-  var
-    k:string;
-  begin
-   if (ActiveControl is TAdvEdit) then
-     begin
-      k:=(ActiveControl as TAdvEdit).Text;
-      Delete(k,Length(k),1);
-     (ActiveControl as TAdvEdit).Text:=k;
-     (ActiveControl as TAdvEdit).SelLength:=0;
-     (ActiveControl as TAdvEdit).SelStart:=Length((ActiveControl as TAdvEdit).Text);
-     end;
-  end;
-begin
-
-  case key of
-    1:add_key('1');
-    2:add_key('2');
-    3:add_key('3');
-    4:add_key('4');
-    5:add_key('5');
-    6:add_key('6');
-    7:add_key('7');
-    8:add_key('8');
-    9:add_key('9');
-    0:add_key('0');
-    13:begin
-        if (ActiveControl is TAdvEdit)and((ActiveControl as TAdvEdit).Name=edt_result.Name) then PostCode;
-        if (ActiveControl is TAdvEdit)and((ActiveControl as TAdvEdit).Name=SpinEdit1.Name) then TestMax;
-        if (ActiveControl is TAdvEdit) then (ActiveControl as TAdvEdit).Text:='';
-        //edt_result.Text:='';
-       end;
-   // 12:add_key('.');
-    -1:del_key;
-    -2:if (ActiveControl is TAdvEdit) then (ActiveControl as TAdvEdit).Text:='';
-  end;
-  {if edt_result.CanFocus then
-    edt_result.SetFocus;  }
-  if (ActiveControl is TAdvEdit)and((ActiveControl as TAdvEdit).Name=SpinEdit1.Name)and(SpinEdit1.Text<>'')and(SpinEdit1.Text<>'0') then TestMax;
 end;
 
-procedure TMainForm.edt_in_sumClick(Sender: TObject);
+destructor TMainForm.Destroy;
 begin
-  edt_result.SetFocus;
-  edt_result.SelStart := Length(edt_result.text);
-  edt_result.SelLength := 0;
-end;
-
-procedure TMainForm.edt_out_sumClick(Sender: TObject);
-begin
-  edt_result.SetFocus;
-  edt_result.SelStart := Length(edt_result.text);
-  edt_result.SelLength := 0;
-end;
-
-procedure TMainForm.edt_resultKeyPress(Sender: TObject; var Key: Char);
-begin
-  if Key = #13 then btn14.OnClick(btn14);
-end;
-
-procedure TMainForm.FormActivate(Sender: TObject);
-begin
-  edt_result.SetFocus;
-  edt_result.SelStart := Length(edt_result.text);
-  edt_result.SelLength := 0;
+  FClient.Free;
+  inherited;
 end;
 
 procedure TMainForm.FormCreate(Sender: TObject);
 begin
- Application.OnException := MyExcept;
-end;
+  FSuccess := False;
+  FError := sCancelled;
 
-procedure TMainForm.FormResize(Sender: TObject);
- procedure ResizeBtn;
-  const btnSpace=1; pnlHeight=390; pnlWidth=390;
-  var btnWidth,btnHeight:word;
-  begin
-    pnl_calc.Width:=pnlWidth;
-    pnl_calc.Height:=pnlHeight;
-    btnWidth:=(pnl_calc.Width div 3)-2*btnSpace;
-    btnHeight:=(pnl_calc.Height-Label2.Height-edt_result.Height-5*btnSpace) div 5;
-    KeyButton1.Width:=btnWidth;
-    KeyButton2.Width:=btnWidth;
-    KeyButton3.Width:=btnWidth;
-    KeyButton4.Width:=btnWidth;
-    KeyButton5.Width:=btnWidth;
-    KeyButton6.Width:=btnWidth;
-    KeyButton7.Width:=btnWidth;
-    KeyButton8.Width:=btnWidth;
-    KeyButton9.Width:=btnWidth;
-    KeyButton10.Width:=btnWidth;
-    KeyButton11.Width:=btnWidth;
-    KeyButton12.Width:=btnWidth;
-    KeyButton13.Width:=2*btnWidth+btnSpace;
-    KeyButton14.Width:=btnWidth;
-    KeyButton1.Height:=btnHeight;
-    KeyButton2.Height:=btnHeight;
-    KeyButton3.Height:=btnHeight;
-    KeyButton4.Height:=btnHeight;
-    KeyButton5.Height:=btnHeight;
-    KeyButton6.Height:=btnHeight;
-    KeyButton7.Height:=btnHeight;
-    KeyButton8.Height:=btnHeight;
-    KeyButton9.Height:=btnHeight;
-    KeyButton10.Height:=btnHeight;
-    KeyButton11.Height:=btnHeight;
-    KeyButton12.Height:=btnHeight;
-    KeyButton13.Height:=btnHeight;
-    KeyButton14.Height:=btnHeight;
-    KeyButton1.Top:=Label2.Height+edt_result.Height+btnSpace;
-    KeyButton2.Top:=KeyButton1.Top;
-    KeyButton3.Top:=KeyButton1.Top;
-    KeyButton4.Top:=KeyButton1.Top+btnHeight+btnSpace;
-    KeyButton5.Top:=KeyButton4.Top;
-    KeyButton6.Top:=KeyButton4.Top;
-    KeyButton7.Top:=KeyButton6.Top+btnHeight+btnSpace;
-    KeyButton8.Top:=KeyButton7.Top;
-    KeyButton9.Top:=KeyButton7.Top;
-    KeyButton10.Top:=KeyButton7.Top+btnHeight+btnSpace;
-    KeyButton11.Top:=KeyButton10.Top;
-    KeyButton12.Top:=KeyButton10.Top;
-    KeyButton13.Top:=KeyButton10.Top+btnHeight+btnSpace;
-    KeyButton14.Top:=KeyButton13.Top;
-    KeyButton1.Left:=2*btnSpace;
-    KeyButton2.Left:=KeyButton1.Left+btnSpace+KeyButton1.Width;
-    KeyButton3.Left:=KeyButton2.Left+btnSpace+KeyButton2.Width;
-    KeyButton4.Left:=KeyButton1.Left;
-    KeyButton5.Left:=KeyButton2.Left;
-    KeyButton6.Left:=KeyButton3.Left;
-    KeyButton7.Left:=KeyButton1.Left;
-    KeyButton8.Left:=KeyButton2.Left;
-    KeyButton9.Left:=KeyButton3.Left;
-    KeyButton10.Left:=KeyButton1.Left;
-    KeyButton11.Left:=KeyButton2.Left;
-    KeyButton12.Left:=KeyButton3.Left;
-    KeyButton13.Left:=KeyButton11.Left;
-    KeyButton14.Left:=KeyButton10.Left;
-  end;
-
-
-begin
- ResizeBtn;
+  FCalcTimer := TTimer.Create(Self);
+  FCalcTimer.Enabled := False;
+  FCalcTimer.Interval := RECALC_DELAY_MS;
+  FCalcTimer.OnTimer := DoRecalc;
 end;
 
 procedure TMainForm.FormShow(Sender: TObject);
 begin
-  Screen.Cursor:=crHourGlass;
-  FormResize(Self);
-  edt_result.SetFocus;
-  LabelTotal.Caption:=MyJSONParser.TotalPurchase;
-  if MyJSONParser.PostCompanyOperation then
+  { OnResize у этой borderless-формы фиксированного размера может не сработать,
+    поэтому раскладку и оформление клавиатуры задаём явно при показе. }
+  StyleKeypad;
+  LayoutKeypad;
+
+  LabelTotal.Caption := CurrToStr(FTotal);
+  ShowCustomerPanel(False);
+  ResetCustomer;
+
+  try
+    FClient := CreateUdsClient;
+  except
+    on E: Exception do
     begin
-     Screen.Cursor:=crDefault;
-     LabelBallCanT.Caption:=sLabMain11;
-     LabelBallCan.Caption:=MyJSONParser.MaxScoresDiscountCompany+'%';
-   {  LabelComp.Caption:=MyJSONParser.NameCompany;
-     LabelBase.Caption:=sLabMain7+MyJSONParser.DiscountBaseCompany;
-     LabelLev1.Caption:=sLabMain8+MyJSONParser.DiscountLevel1Company;
-     LabelLev2.Caption:=sLabMain9+MyJSONParser.DiscountLevel2Company;
-     LabelLev3.Caption:=sLabMain10+MyJSONParser.DiscountLevel3Company;
-     LabelBallCan.Caption:=sLabMain11+MyJSONParser.MaxScoresDiscountCompany; }
-    end
-     else
+      FError := E.Message;
+      MessageDlg(FError, mtError, [mbOK], 0);
+      Close;
+      Exit;
+    end;
+  end;
+
+  if edt_result.CanFocus then
+    edt_result.SetFocus;
+end;
+
+procedure TMainForm.FormActivate(Sender: TObject);
+begin
+  if edt_result.CanFocus then
+  begin
+    edt_result.SetFocus;
+    edt_result.SelStart := Length(edt_result.Text);
+    edt_result.SelLength := 0;
+  end;
+end;
+
+procedure TMainForm.ResetCustomer;
+begin
+  FCode := '';
+  { Идемпотентность: nonce стабилен на всю оплату этого клиента, чтобы повтор
+    после потери ответа в сети вернул ту же операцию (UDS дедуплицирует по nonce),
+    а не провёл вторую. Обновляется на каждый новый поиск клиента — это новый чек. }
+  FNonce := NewNonce;
+  FCustomer.Clear;
+  FCalc.Clear;
+  FMaxPoints := 0;
+  FPoints := 0;
+  FStep := 1;
+  FCash := FTotal;
+end;
+
+function TMainForm.Busy(AValue: Boolean): Boolean;
+begin
+  if AValue then
+    Screen.Cursor := crHourGlass
+  else
+    Screen.Cursor := crDefault;
+  Enabled := not AValue;
+  Application.ProcessMessages;
+  Result := AValue;
+end;
+
+procedure TMainForm.HandleApiError(E: Exception);
+begin
+  if E is EUdsError then
+    MessageDlg(EUdsError(E).UserMessage, mtWarning, [mbOK], 0)
+  else
+    MessageDlg(E.Message, mtError, [mbOK], 0);
+end;
+
+{ Шаг спиннера. В v2 нет понятия «шаг списания» — сервер отдаёт только потолок
+  maxPoints. Оставляем привычный кассиру шаг в 1% чека, но не меньше 1 балла. }
+procedure TMainForm.LookupCustomer;
+var
+  Find: TUdsFindResult;
+begin
+  if edt_result.Text.Trim = '' then
+    Exit;
+
+  Busy(True);
+  try
+    ResetCustomer;
+    try
+      Find := FClient.FindCustomer(edt_result.Text.Trim, FTotal);
+    except
+      on E: Exception do
       begin
-       Screen.Cursor:=crDefault;
-       MyGreatFormModal(FormPas,TFormPas);
-       MyJSONParser.ErrorStatus:=sError;
-       MainForm.Close;
+        ShowCustomerPanel(False);
+        HandleApiError(E);
+        Exit;
       end;
+    end;
+
+    if Find.Action <> paPurchase then
+    begin
+      ShowCustomerPanel(False);
+      MessageDlg(sNotPurchaseCode, mtWarning, [mbOK], 0);
+      Exit;
+    end;
+
+    FCode := edt_result.Text.Trim;
+    FCustomer := Find.Customer;
+    FCalc := Find.Purchase;
+    FMaxPoints := FloorPoints(Find.Purchase.MaxPoints);
+    FPoints := 0;
+    FStep := Max(1, Int(FTotal / 100));
+    FCash := Find.Purchase.Cash;
+
+    ShowCustomerPanel(True);
+    RefreshCustomerView;
+    RefreshMoneyView;
+  finally
+    Busy(False);
+  end;
 end;
 
-procedure TMainForm.MyExcept(Sender: TObject; E: Exception);
+procedure TMainForm.SetPoints(const AValue: Currency);
+var
+  V: Currency;
 begin
-  if E is Exception then
-   begin
-    Screen.Cursor:=crDefault;
-   // MessageDlg(TestLoginError, mtInformation, [mbOk], 0);
-   end
-  else
-    raise E;
+  V := FloorPoints(AValue);
+  if V < 0 then
+    V := 0;
+  if V > FMaxPoints then
+    V := FMaxPoints;
+
+  FPoints := V;
+  SpinEdit1.Text := CurrToStr(FPoints);
+  ScheduleRecalc;
 end;
 
-procedure TMainForm.PanelShow(b: boolean);
+procedure TMainForm.ScheduleRecalc;
 begin
-if b then
- begin
-    GroupBox1.Visible:=True;
- end
-  else
-   begin
-    GroupBox1.Visible:=False;
-   end;
+  FCalcTimer.Enabled := False;
+  FCalcTimer.Enabled := True;
 end;
 
-procedure TMainForm.PostCode;
+procedure TMainForm.DoRecalc(Sender: TObject);
 begin
- try
-  if edt_result.Text='' then Exit;
-  Screen.Cursor:=crHourGlass;
-  KeyButton13.Enabled:=False;
-  MySetCustomer('',edt_result.Text);
-  MaxValue:=1;
-  Increment:=1;
-  NowValue:=0;
-  SpinEdit1.Text:=IntToStr(NowValue);
-  //MyJSONParser.SetNull;
-  if MyJSONParser.PostCustomerOperation then
-   begin
-    LabelFIO.Caption:=MyJSONParser.SurnameCustomer+' '+MyJSONParser.NameCustomer;
-    Label9.Caption:=sLabMain6;
-    LabelScores2.Caption:=IntToStr(trunc(StrToFloat(MyJSONParser.ScoresCustomer)));
-
-    PanelShow(True);
-    if (SpinEdit1.Text>'0')or(SpinEdit1.Text<>'') then LabelScores2.Caption:=IntToStr(trunc(StrToFloat(MyJSONParser.ScoresCustomer)))+' - '+SpinEdit1.Text;
-    if Not MyJSONParser.CashPurchaseCalc(SpinEdit1.Text) then exit;
-    MaxValue:=StrToInt(MyJSONParser.DiscontMaxScores);//trunc(StrToFloat(MyJSONParser.ScoresCustomer));
-    Increment:=StrToInt(MyJSONParser.StepScores);
-    NowValue:=0; //ShowMessage(IntToStr(MaxValue)); // ShowMessage(IntToStr(MaxValue)+' ' +IntToStr(Increment)+' '+IntToStr(NowValue)+' ');
-    SpinEdit1.Text:=IntToStr(NowValue);
-    LabelCash.Caption:=MyJSONParser.CashPurchase;
-    LabelIncrement.Caption:=IntToStr(Increment);
-   // PanelShow(True);
-   end
-    else PanelShow(False);
- finally
-  KeyButton13.Enabled:=True;
-  Screen.Cursor:=crDefault;
- end;
+  FCalcTimer.Enabled := False;
+  Recalc;
 end;
 
-procedure TMainForm.SpinEdit1KeyUp(Sender: TObject; var Key: Word;
-  Shift: TShiftState);
+{ Пересчёт идёт по uid, но с передачей кода на оплату: код авторизует списание
+  баллов (без него сервер вернёт maxPoints=0 и cash без скидки), а calc его НЕ
+  расходует — одноразовый код тратит только POST /operations. }
+procedure TMainForm.Recalc;
 begin
- TestMax;
+  if FCustomer.Uid = '' then
+    Exit;
+
+  Busy(True);
+  try
+    try
+      FCalc := FClient.Calc(FCode, FCustomer.Uid, FTotal, FPoints);
+      FCash := FCalc.Cash;
+      RefreshMoneyView;
+      RefreshCustomerView;
+    except
+      on E: Exception do
+        HandleApiError(E);
+    end;
+  finally
+    Busy(False);
+  end;
 end;
 
-procedure TMainForm.TestMax;
+procedure TMainForm.RefreshCustomerView;
 begin
-  NowValue:=StrToInt(SpinEdit1.Text);
-  if NowValue<=MaxValue then SpinEdit1.Text:=IntToStr(NowValue) else
-   begin
-    NowValue:=MaxValue;
-    SpinEdit1.Text:=IntToStr(NowValue);
-    SyncIncrementLabel;
-    exit;
-   end;
-  SyncIncrementLabel;
-  UpDownValue;
-{
-  if (StrToInt(SpinEdit1.Text))<=MaxValue then NowValue:=StrToInt(SpinEdit1.Text)
-                                                   else SpinEdit1.Text:=IntToStr(MaxValue);
-  UpDownValue;}
+  LabelFIO.Caption := FCustomer.DisplayName;
+  Label9.Caption := sCaptionScores;
+  LabelScores2.Caption := CurrToStr(FloorPoints(FCustomer.Points) - FPoints);
+
+  LabelBallCanT.Caption := sCaptionMaxDiscount;
+  LabelBallCan.Caption := CurrToStr(FMaxPoints);
+  LabelIncrement.Caption := CurrToStr(FStep);
 end;
 
-procedure TMainForm.UpDownValue;
+procedure TMainForm.RefreshMoneyView;
 begin
-  if Not MyJSONParser.CashPurchaseCalc(SpinEdit1.Text) then exit;
-  LabelCash.Caption:=MyJSONParser.CashPurchase;
-  LabelScores2.Caption:=IntToStr(trunc(StrToFloat(MyJSONParser.ScoresCustomer)));
-  if (SpinEdit1.Text<>'0')or(SpinEdit1.Text<>'') then LabelScores2.Caption:=IntToStr(trunc(StrToFloat(MyJSONParser.ScoresCustomer)))+' - '+SpinEdit1.Text;
+  LabelCash.Caption := CurrToStr(FCash);
+  SpinEdit1.Text := CurrToStr(FPoints);
 end;
 
-function TMainForm.AlignedMax: Integer;
+procedure TMainForm.ShowCustomerPanel(AVisible: Boolean);
 begin
-  if Increment>0 then Result:=(MaxValue div Increment)*Increment else Result:=MaxValue;
+  GroupBox1.Visible := AVisible;
 end;
 
-procedure TMainForm.SyncIncrementLabel;
+procedure TMainForm.btn_up_scrollClick(Sender: TObject);
 begin
-  if NowValue=MaxValue then LabelIncrement.Caption:=IntToStr(MaxValue)
-  else LabelIncrement.Caption:=IntToStr((NowValue div Increment)*Increment);
+  SetPoints(FPoints + FStep);
+end;
+
+procedure TMainForm.btn_down_scrollClick(Sender: TObject);
+begin
+  SetPoints(FPoints - FStep);
+end;
+
+procedure TMainForm.SpinEdit1KeyUp(Sender: TObject; var Key: Word; Shift: TShiftState);
+var
+  V: Currency;
+begin
+  if TryStrToCurr(SpinEdit1.Text.Trim, V) then
+    SetPoints(V)
+  else if SpinEdit1.Text.Trim = '' then
+    SetPoints(0);
+end;
+
+procedure TMainForm.edt_resultKeyPress(Sender: TObject; var Key: Char);
+begin
+  if Key = #13 then
+  begin
+    Key := #0;
+    LookupCustomer;
+  end;
+end;
+
+{ Финальное проведение операции.
+
+  Перед POST /operations делаем свежий calc: между вводом кода и нажатием
+  «Оплатить» баланс клиента мог измениться, а отправлять устаревший cash нельзя.
+  nonce защищает от двойного проведения, если ответ потеряется в сети. }
+procedure TMainForm.btn_payClick(Sender: TObject);
+var
+  Operation: TUdsOperation;
+  Fresh: TUdsPurchaseCalc;
+begin
+  if FCustomer.Uid = '' then
+  begin
+    MessageDlg(sNoCustomer, mtWarning, [mbOK], 0);
+    Exit;
+  end;
+
+  FCalcTimer.Enabled := False;
+
+  Busy(True);
+  try
+    try
+      Fresh := FClient.Calc(FCode, FCustomer.Uid, FTotal, FPoints);
+
+      Operation := FClient.CreateOperation(FCode, FCashier, '', FNonce,
+        FTotal, Fresh.Cash, FPoints);
+
+      FCash := Operation.Cash;
+      FSuccess := True;
+      FError := '';
+    except
+      on E: Exception do
+      begin
+        HandleApiError(E);
+        Exit;
+      end;
+    end;
+  finally
+    Busy(False);
+  end;
+
+  Close;
+end;
+
+procedure TMainForm.btn_cancelClick(Sender: TObject);
+begin
+  FSuccess := False;
+  FError := sCancelled;
+  Close;
 end;
 
 procedure TMainForm.btn11Click(Sender: TObject);
 begin
- calc_click_2((Sender as TSpeedButton).Tag);
+  KeyPress2((Sender as TSpeedButton).Tag);
+end;
+
+{ Экранная клавиатура. Tag кнопки: 0..9 — цифра, -1 — забой, -2 — очистить,
+  13 — Enter. }
+procedure TMainForm.KeyPress2(AKey: Integer);
+
+  function ActiveEdit: TAdvEdit;
+  begin
+    if ActiveControl is TAdvEdit then
+      Result := TAdvEdit(ActiveControl)
+    else
+      Result := nil;
+  end;
+
+  procedure Commit(AEdit: TAdvEdit);
+  var
+    V: Currency;
+  begin
+    if AEdit = edt_result then
+      LookupCustomer
+    else if AEdit = SpinEdit1 then
+    begin
+      if TryStrToCurr(SpinEdit1.Text.Trim, V) then
+        SetPoints(V);
+    end;
+  end;
+
+var
+  Edit: TAdvEdit;
+  S: string;
+begin
+  { «Подтвердить» при пустом поле кода = просто закрыть окно без проведения
+    операции. Возвращаем успех без ошибки и без изменения данных: баллы не
+    списываем, операцию в UDS не создаём, cash остаётся равным сумме чека —
+    касса получает sOK и полную сумму к оплате, а не «операция прервана».
+    Проверяем до разбора активного поля, чтобы сработало при любом фокусе. }
+  if (AKey = 13) and (edt_result.Text.Trim = '') then
+  begin
+    FSuccess := True;
+    FError := '';
+    FCash := FTotal;
+    Close;
+    Exit;
+  end;
+
+  Edit := ActiveEdit;
+  if Edit = nil then
+    Exit;
+
+  case AKey of
+    0 .. 9:
+      Edit.Text := Edit.Text + AKey.ToString;
+    -1:
+      begin
+        S := Edit.Text;
+        Delete(S, Length(S), 1);
+        Edit.Text := S;
+      end;
+    -2:
+      Edit.Text := '';
+    13:
+      begin
+        Commit(Edit);
+        Exit;
+      end;
+  end;
+
+  Edit.SelStart := Length(Edit.Text);
+  Edit.SelLength := 0;
+
+  { Значение баллов правим на лету, чтобы кассир сразу видел сумму. }
+  if Edit = SpinEdit1 then
+    Commit(Edit);
+end;
+
+procedure TMainForm.FormResize(Sender: TObject);
+begin
+  LayoutKeypad;
+end;
+
+{ Все клавиши клавиатуры — для единого оформления. }
+function TMainForm.KeyPanels: TArray<TAdvPanel>;
+begin
+  Result := [KeyButton1, KeyButton2, KeyButton3,
+             KeyButton4, KeyButton5, KeyButton6,
+             KeyButton7, KeyButton8, KeyButton9,
+             KeyButton10, KeyButton11,
+             KeyButton13, KeyButton14];
+end;
+
+{ Плоское светло-серое оформление клавиш из примера Trash. Задаём кодом, а не в
+  .dfm, чтобы одинаково перекрасить все клавиши одним местом. }
+procedure TMainForm.StyleKeypad;
+var
+  Key: TAdvPanel;
+begin
+  for Key in KeyPanels do
+  begin
+    Key.Font.Name := KEY_FONT_NAME;
+
+    { KeyButton13 — акцентная кнопка «Подтвердить», у неё свой синий цвет из dfm. }
+    if Key = KeyButton13 then
+      Continue;
+
+    Key.Color := KEY_FACE_COLOR;
+    Key.ColorTo := KEY_FACE_COLOR;
+    Key.ColorMirror := KEY_FACE_COLOR;
+    Key.ColorMirrorTo := KEY_FACE_COLOR;
+  end;
+end;
+
+{ Раскладка клавиатуры по сетке 3×5. Размеры берём у самой панели pnl_calc,
+  поэтому сетка перестраивается под её текущий размер — это и есть «динамическая»
+  расстановка вместо жёстких координат из .dfm.
+
+  Цифры 1–9 — сетка 3×3, ниже два ряда по две клавиши: слева узкая (⌫ / очистить),
+  справа широкая на две колонки («0» и «Подтвердить»). }
+procedure TMainForm.LayoutKeypad;
+const
+  Margin = 2; // отступ от краёв панели
+  Gap = 1;    // зазор между клавишами — как в образце, кнопки почти вплотную
+  Cols = 3;
+  Rows = 5;
+var
+  Digits: TArray<TAdvPanel>;
+  AreaTop, AreaW, AreaH, BtnW, BtnH, WideW: Integer;
+  Row4Top, Row5Top: Integer;
+  I, Row, Col: Integer;
+begin
+  { Поле ввода и подпись занимают верх панели — сетка идёт под ними. }
+  AreaTop := edt_result.Top + edt_result.Height + Label2.Height + Margin;
+  AreaW := pnl_calc.ClientWidth - 2 * Margin;
+  AreaH := pnl_calc.ClientHeight - AreaTop - Margin;
+  if (AreaW <= 0) or (AreaH <= 0) then
+    Exit;
+
+  BtnW := (AreaW - (Cols - 1) * Gap) div Cols;
+  BtnH := (AreaH - (Rows - 1) * Gap) div Rows;
+  WideW := AreaW - BtnW - Gap; // клавиша на две колонки
+
+  { Цифры 7 8 9 / 4 5 6 / 1 2 3 — сетка 3×3. }
+  Digits := [KeyButton1, KeyButton2, KeyButton3,
+             KeyButton4, KeyButton5, KeyButton6,
+             KeyButton7, KeyButton8, KeyButton9];
+  for I := 0 to High(Digits) do
+  begin
+    Row := I div Cols;
+    Col := I mod Cols;
+    Digits[I].Left := Margin + Col * (BtnW + Gap);
+    Digits[I].Top := AreaTop + Row * (BtnH + Gap);
+    Digits[I].Width := BtnW;
+    Digits[I].Height := BtnH;
+  end;
+
+  Row4Top := AreaTop + 3 * (BtnH + Gap);
+  Row5Top := AreaTop + 4 * (BtnH + Gap);
+
+  { Ряд 4: слева узкий «стереть» (⌫), справа широкий «0». }
+  KeyButton10.Left := Margin;
+  KeyButton10.Top := Row4Top;
+  KeyButton10.Width := BtnW;
+  KeyButton10.Height := BtnH;
+
+  KeyButton11.Left := Margin + BtnW + Gap;
+  KeyButton11.Top := Row4Top;
+  KeyButton11.Width := WideW;
+  KeyButton11.Height := BtnH;
+
+  { Ряд 5: слева узкая «очистить», справа широкий «Подтвердить». }
+  KeyButton14.Left := Margin;
+  KeyButton14.Top := Row5Top;
+  KeyButton14.Width := BtnW;
+  KeyButton14.Height := BtnH;
+
+  KeyButton13.Left := Margin + BtnW + Gap;
+  KeyButton13.Top := Row5Top;
+  KeyButton13.Width := WideW;
+  KeyButton13.Height := BtnH;
 end;
 
 end.

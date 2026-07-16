@@ -13,7 +13,6 @@ object MainForm: TMainForm
   Font.Name = 'Arial'
   Font.Style = []
   KeyPreview = True
-  OldCreateOrder = False
   Position = poScreenCenter
   PrintScale = poNone
   Scaled = False
@@ -21,7 +20,6 @@ object MainForm: TMainForm
   OnCreate = FormCreate
   OnResize = FormResize
   OnShow = FormShow
-  PixelsPerInch = 96
   TextHeight = 14
   object AdvPanel1: TAdvPanel
     Left = 0
@@ -29,12 +27,10 @@ object MainForm: TMainForm
     Width = 784
     Height = 440
     Align = alClient
-    BevelOuter = bvNone
     Color = clWhite
     TabOrder = 1
     UseDockManager = True
-    Version = '2.5.4.1'
-    BorderColor = clNone
+    Version = '2.6.3.4'
     Caption.Color = 15658734
     Caption.ColorTo = clNone
     Caption.Font.Charset = DEFAULT_CHARSET
@@ -77,7 +73,7 @@ object MainForm: TMainForm
       Font.Style = []
       Font.Quality = fqClearTypeNatural
       ParentFont = False
-      ExplicitWidth = 138
+      ExplicitWidth = 140
     end
     object Panel3: TAdvPanel
       Left = 15
@@ -85,12 +81,10 @@ object MainForm: TMainForm
       Width = 761
       Height = 390
       Align = alCustom
-      BevelOuter = bvNone
       Color = clWhite
       TabOrder = 0
       UseDockManager = True
-      Version = '2.5.4.1'
-      BorderColor = clNone
+      Version = '2.6.3.4'
       Caption.Color = 15658734
       Caption.ColorTo = clNone
       Caption.Font.Charset = DEFAULT_CHARSET
@@ -124,12 +118,10 @@ object MainForm: TMainForm
         Width = 371
         Height = 390
         Align = alClient
-        BevelOuter = bvNone
         Color = clWhite
         TabOrder = 0
         UseDockManager = True
-        Version = '2.5.4.1'
-        BorderColor = clNone
+        Version = '2.6.3.4'
         Caption.Color = 15658734
         Caption.ColorTo = clNone
         Caption.Font.Charset = DEFAULT_CHARSET
@@ -163,7 +155,6 @@ object MainForm: TMainForm
           Width = 371
           Height = 390
           Align = alBottom
-          BevelOuter = bvNone
           Color = clWhite
           Font.Charset = DEFAULT_CHARSET
           Font.Color = clBlack
@@ -173,7 +164,7 @@ object MainForm: TMainForm
           ParentFont = False
           TabOrder = 0
           UseDockManager = True
-          Version = '2.5.4.1'
+          Version = '2.6.3.4'
           BorderColor = 13815240
           Caption.Color = clWhite
           Caption.ColorTo = 15590880
@@ -220,7 +211,7 @@ object MainForm: TMainForm
               'ec\'#39'e8\'#39'f2\'#39'e5 \'#39'ef\'#39'ee\'#39'e4\'#39'f2\'#39'e2\'#39'e5\'#39'f0\'#39'e4\'#39'e8\'#39'f2\'#39'fc\fs16' +
               '\par'#13#10'}'#13#10#0
             WordWrap = False
-            Version = '1.0.0.3'
+            Version = '1.0.0.4'
             ExplicitLeft = 120
             ExplicitTop = 94
             ExplicitWidth = 270
@@ -264,7 +255,7 @@ object MainForm: TMainForm
             ValidChars = '0123456789'
             Visible = True
             OnKeyPress = edt_resultKeyPress
-            Version = '3.4.1.1'
+            Version = '4.0.4.4'
           end
           object KeyButton3: TAdvPanel
             Tag = 9
@@ -277,15 +268,15 @@ object MainForm: TMainForm
             Color = clWhite
             Font.Charset = RUSSIAN_CHARSET
             Font.Color = 4473924
-            Font.Height = -48
+            Font.Height = -43
             Font.Name = 'Arial'
             Font.Style = []
             Font.Quality = fqClearTypeNatural
             ParentFont = False
             TabOrder = 1
             UseDockManager = True
-            Version = '2.5.4.1'
-            BorderColor = clNone
+            Version = '2.6.3.4'
+            BorderColor = clBlack
             Caption.Color = 13948116
             Caption.ColorTo = clNone
             Caption.Font.Charset = DEFAULT_CHARSET
@@ -341,15 +332,15 @@ object MainForm: TMainForm
             Color = clWhite
             Font.Charset = RUSSIAN_CHARSET
             Font.Color = 4473924
-            Font.Height = -48
+            Font.Height = -43
             Font.Name = 'Arial'
             Font.Style = []
             Font.Quality = fqClearTypeNatural
             ParentFont = False
             TabOrder = 2
             UseDockManager = True
-            Version = '2.5.4.1'
-            BorderColor = clNone
+            Version = '2.6.3.4'
+            BorderColor = clBlack
             Caption.Color = 13948116
             Caption.ColorTo = clNone
             Caption.Font.Charset = DEFAULT_CHARSET
@@ -405,15 +396,15 @@ object MainForm: TMainForm
             Color = clWhite
             Font.Charset = RUSSIAN_CHARSET
             Font.Color = 4473924
-            Font.Height = -48
+            Font.Height = -43
             Font.Name = 'Arial'
             Font.Style = []
             Font.Quality = fqClearTypeNatural
             ParentFont = False
-            TabOrder = 3
+            TabOrder = 4
             UseDockManager = True
-            Version = '2.5.4.1'
-            BorderColor = clNone
+            Version = '2.6.3.4'
+            BorderColor = clBlack
             Caption.Color = 13948116
             Caption.ColorTo = clNone
             Caption.Font.Charset = DEFAULT_CHARSET
@@ -458,71 +449,6 @@ object MainForm: TMainForm
               ExplicitTop = 2
             end
           end
-          object KeyButton12: TAdvPanel
-            Tag = 12
-            Left = 172
-            Top = 291
-            Width = 89
-            Height = 46
-            Cursor = crHandPoint
-            BevelOuter = bvSpace
-            Color = clWhite
-            Font.Charset = RUSSIAN_CHARSET
-            Font.Color = 4473924
-            Font.Height = -48
-            Font.Name = 'Arial'
-            Font.Style = []
-            Font.Quality = fqClearTypeNatural
-            ParentFont = False
-            TabOrder = 4
-            UseDockManager = True
-            Version = '2.5.4.1'
-            BorderColor = clNone
-            Caption.Color = 13948116
-            Caption.ColorTo = clNone
-            Caption.Font.Charset = DEFAULT_CHARSET
-            Caption.Font.Color = 4473924
-            Caption.Font.Height = -11
-            Caption.Font.Name = 'Tahoma'
-            Caption.Font.Style = []
-            Caption.GradientDirection = gdVertical
-            Caption.Indent = 2
-            Caption.ShadeLight = 255
-            CollapsColor = clNone
-            CollapsDelay = 0
-            ColorTo = 15921906
-            ColorMirror = 16381427
-            ColorMirrorTo = 16381427
-            DoubleBuffered = True
-            HoverColor = clRed
-            PictureContainer = PictureContainer1
-            ShadowColor = clBlack
-            ShadowOffset = 0
-            StatusBar.BorderColor = clNone
-            StatusBar.BorderStyle = bsSingle
-            StatusBar.Font.Charset = DEFAULT_CHARSET
-            StatusBar.Font.Color = 4473924
-            StatusBar.Font.Height = -11
-            StatusBar.Font.Name = 'Tahoma'
-            StatusBar.Font.Style = []
-            StatusBar.Color = clWhite
-            StatusBar.ColorTo = clWhite
-            StatusBar.GradientDirection = gdVertical
-            Text = '<P align="center"></P><IMG src="03">'
-            FullHeight = 46
-            object btn4: TSpeedButton
-              Tag = 12
-              Left = 1
-              Top = 1
-              Width = 87
-              Height = 44
-              Align = alClient
-              Flat = True
-              OnClick = btn11Click
-              ExplicitLeft = 2
-              ExplicitTop = 2
-            end
-          end
           object KeyButton10: TAdvPanel
             Tag = -1
             Left = 8
@@ -534,15 +460,15 @@ object MainForm: TMainForm
             Color = clWhite
             Font.Charset = RUSSIAN_CHARSET
             Font.Color = 4473924
-            Font.Height = -48
+            Font.Height = -43
             Font.Name = 'Arial'
             Font.Style = []
             Font.Quality = fqClearTypeNatural
             ParentFont = False
-            TabOrder = 5
+            TabOrder = 3
             UseDockManager = True
-            Version = '2.5.4.1'
-            BorderColor = clNone
+            Version = '2.6.3.4'
+            BorderColor = clBlack
             Caption.Color = 13948116
             Caption.ColorTo = clNone
             Caption.Font.Charset = DEFAULT_CHARSET
@@ -560,7 +486,6 @@ object MainForm: TMainForm
             ColorMirrorTo = 16381427
             DoubleBuffered = True
             HoverColor = clRed
-            PictureContainer = PictureContainer1
             ShadowColor = clBlack
             ShadowOffset = 0
             StatusBar.BorderColor = clNone
@@ -573,7 +498,8 @@ object MainForm: TMainForm
             StatusBar.Color = clWhite
             StatusBar.ColorTo = clWhite
             StatusBar.GradientDirection = gdVertical
-            Text = '<P align="center"></P><IMG src="01">'
+            Text = '<P align="center"> '#8592' </P>'
+            TextVAlign = tvaCenter
             FullHeight = 46
             object btn5: TSpeedButton
               Tag = -1
@@ -584,7 +510,6 @@ object MainForm: TMainForm
               Align = alClient
               Flat = True
               OnClick = btn11Click
-              ExplicitLeft = 2
               ExplicitTop = 2
             end
           end
@@ -599,15 +524,15 @@ object MainForm: TMainForm
             Color = clWhite
             Font.Charset = RUSSIAN_CHARSET
             Font.Color = 4473924
-            Font.Height = -48
+            Font.Height = -43
             Font.Name = 'Arial'
             Font.Style = []
             Font.Quality = fqClearTypeNatural
             ParentFont = False
-            TabOrder = 6
+            TabOrder = 5
             UseDockManager = True
-            Version = '2.5.4.1'
-            BorderColor = clNone
+            Version = '2.6.3.4'
+            BorderColor = clBlack
             Caption.Color = 13948116
             Caption.ColorTo = clNone
             Caption.Font.Charset = DEFAULT_CHARSET
@@ -656,22 +581,22 @@ object MainForm: TMainForm
             Tag = 3
             Left = 172
             Top = 259
-            Width = 89
+            Width = 92
             Height = 46
             Cursor = crHandPoint
             BevelOuter = bvSpace
             Color = clWhite
             Font.Charset = RUSSIAN_CHARSET
             Font.Color = 4473924
-            Font.Height = -48
+            Font.Height = -43
             Font.Name = 'Arial'
             Font.Style = []
             Font.Quality = fqClearTypeNatural
             ParentFont = False
-            TabOrder = 7
+            TabOrder = 6
             UseDockManager = True
-            Version = '2.5.4.1'
-            BorderColor = clNone
+            Version = '2.6.3.4'
+            BorderColor = clBlack
             Caption.Color = 13948116
             Caption.ColorTo = clNone
             Caption.Font.Charset = DEFAULT_CHARSET
@@ -707,13 +632,14 @@ object MainForm: TMainForm
               Tag = 3
               Left = 1
               Top = 1
-              Width = 87
+              Width = 90
               Height = 44
               Align = alClient
               Flat = True
               OnClick = btn11Click
               ExplicitLeft = 2
               ExplicitTop = 2
+              ExplicitWidth = 87
             end
           end
           object KeyButton4: TAdvPanel
@@ -727,15 +653,15 @@ object MainForm: TMainForm
             Color = clWhite
             Font.Charset = RUSSIAN_CHARSET
             Font.Color = 4473924
-            Font.Height = -48
+            Font.Height = -43
             Font.Name = 'Arial'
             Font.Style = []
             Font.Quality = fqClearTypeNatural
             ParentFont = False
-            TabOrder = 8
+            TabOrder = 7
             UseDockManager = True
-            Version = '2.5.4.1'
-            BorderColor = clNone
+            Version = '2.6.3.4'
+            BorderColor = clBlack
             Caption.Color = 13948116
             Caption.ColorTo = clNone
             Caption.Font.Charset = DEFAULT_CHARSET
@@ -791,15 +717,15 @@ object MainForm: TMainForm
             Color = clWhite
             Font.Charset = RUSSIAN_CHARSET
             Font.Color = 4473924
-            Font.Height = -48
+            Font.Height = -43
             Font.Name = 'Arial'
             Font.Style = []
             Font.Quality = fqClearTypeNatural
             ParentFont = False
-            TabOrder = 9
+            TabOrder = 8
             UseDockManager = True
-            Version = '2.5.4.1'
-            BorderColor = clNone
+            Version = '2.6.3.4'
+            BorderColor = clBlack
             Caption.Color = 13948116
             Caption.ColorTo = clNone
             Caption.Font.Charset = DEFAULT_CHARSET
@@ -855,15 +781,15 @@ object MainForm: TMainForm
             Color = clWhite
             Font.Charset = RUSSIAN_CHARSET
             Font.Color = 4473924
-            Font.Height = -48
+            Font.Height = -43
             Font.Name = 'Arial'
             Font.Style = []
             Font.Quality = fqClearTypeNatural
             ParentFont = False
-            TabOrder = 10
+            TabOrder = 9
             UseDockManager = True
-            Version = '2.5.4.1'
-            BorderColor = clNone
+            Version = '2.6.3.4'
+            BorderColor = clBlack
             Caption.Color = 13948116
             Caption.ColorTo = clNone
             Caption.Font.Charset = DEFAULT_CHARSET
@@ -919,15 +845,15 @@ object MainForm: TMainForm
             Color = clWhite
             Font.Charset = RUSSIAN_CHARSET
             Font.Color = 4473924
-            Font.Height = -48
+            Font.Height = -43
             Font.Name = 'Arial'
             Font.Style = []
             Font.Quality = fqClearTypeNatural
             ParentFont = False
-            TabOrder = 11
+            TabOrder = 10
             UseDockManager = True
-            Version = '2.5.4.1'
-            BorderColor = clNone
+            Version = '2.6.3.4'
+            BorderColor = clBlack
             Caption.Color = 13948116
             Caption.ColorTo = clNone
             Caption.Font.Charset = DEFAULT_CHARSET
@@ -984,15 +910,15 @@ object MainForm: TMainForm
             Color = clWhite
             Font.Charset = RUSSIAN_CHARSET
             Font.Color = 4473924
-            Font.Height = -48
+            Font.Height = -43
             Font.Name = 'Arial'
             Font.Style = []
             Font.Quality = fqClearTypeNatural
             ParentFont = False
-            TabOrder = 12
+            TabOrder = 13
             UseDockManager = True
-            Version = '2.5.4.1'
-            BorderColor = clNone
+            Version = '2.6.3.4'
+            BorderColor = clBlack
             Caption.Color = 13948116
             Caption.ColorTo = clNone
             Caption.Font.Charset = DEFAULT_CHARSET
@@ -1047,15 +973,15 @@ object MainForm: TMainForm
             Color = clWhite
             Font.Charset = RUSSIAN_CHARSET
             Font.Color = 4473924
-            Font.Height = -48
+            Font.Height = -43
             Font.Name = 'Arial'
             Font.Style = []
             Font.Quality = fqClearTypeNatural
             ParentFont = False
-            TabOrder = 13
+            TabOrder = 11
             UseDockManager = True
-            Version = '2.5.4.1'
-            BorderColor = clNone
+            Version = '2.6.3.4'
+            BorderColor = clBlack
             Caption.Color = 13948116
             Caption.ColorTo = clNone
             Caption.Font.Charset = DEFAULT_CHARSET
@@ -1073,7 +999,6 @@ object MainForm: TMainForm
             ColorMirrorTo = 16381427
             DoubleBuffered = True
             HoverColor = clRed
-            PictureContainer = PictureContainer1
             ShadowColor = clBlack
             ShadowOffset = 0
             StatusBar.BorderColor = clNone
@@ -1086,7 +1011,7 @@ object MainForm: TMainForm
             StatusBar.Color = clWhite
             StatusBar.ColorTo = clWhite
             StatusBar.GradientDirection = gdVertical
-            Text = '<P align="center"></P><IMG src="02">'
+            Text = '<P align="center">'#1057' </P>'
             FullHeight = 46
             object btn13: TSpeedButton
               Tag = -2
@@ -1097,8 +1022,8 @@ object MainForm: TMainForm
               Align = alClient
               Flat = True
               OnClick = btn11Click
-              ExplicitLeft = 2
-              ExplicitTop = 2
+              ExplicitLeft = 0
+              ExplicitTop = 0
             end
           end
           object KeyButton13: TAdvPanel
@@ -1109,7 +1034,7 @@ object MainForm: TMainForm
             Height = 73
             Cursor = crHandPoint
             BevelOuter = bvSpace
-            Color = 10120519
+            Color = 12487778
             Font.Charset = RUSSIAN_CHARSET
             Font.Color = clWhite
             Font.Height = -24
@@ -1117,11 +1042,11 @@ object MainForm: TMainForm
             Font.Style = []
             Font.Quality = fqAntialiased
             ParentFont = False
-            TabOrder = 14
+            TabOrder = 12
             TabStop = True
             UseDockManager = True
-            Version = '2.5.4.1'
-            BorderColor = clNone
+            Version = '2.6.3.4'
+            BorderColor = clBlack
             Caption.Color = 13948116
             Caption.ColorTo = clNone
             Caption.Font.Charset = DEFAULT_CHARSET
@@ -1134,7 +1059,7 @@ object MainForm: TMainForm
             Caption.ShadeLight = 255
             CollapsColor = clNone
             CollapsDelay = 0
-            ColorTo = 10120519
+            ColorTo = 12487778
             DoubleBuffered = True
             HoverColor = clRed
             ShadowColor = clBlack
@@ -1184,14 +1109,20 @@ object MainForm: TMainForm
           Top = 0
           Width = 390
           Height = 390
+          CaptionFont.Charset = DEFAULT_CHARSET
+          CaptionFont.Color = clWindowText
+          CaptionFont.Height = -12
+          CaptionFont.Name = 'Segoe UI'
+          CaptionFont.Style = []
           Align = alClient
+          ParentCtl3D = True
           TabOrder = 0
           Visible = False
           object LabelTotal: TLabel
             AlignWithMargins = True
-            Left = 2
+            Left = 3
             Top = 32
-            Width = 386
+            Width = 384
             Height = 45
             Margins.Left = 0
             Margins.Top = 5
@@ -1213,9 +1144,9 @@ object MainForm: TMainForm
           end
           object lbl1: TLabel
             AlignWithMargins = True
-            Left = 12
+            Left = 13
             Top = 3
-            Width = 376
+            Width = 374
             Height = 24
             Margins.Left = 10
             Margins.Top = 0
@@ -1231,13 +1162,13 @@ object MainForm: TMainForm
             Font.Style = []
             Font.Quality = fqClearTypeNatural
             ParentFont = False
-            ExplicitWidth = 132
+            ExplicitWidth = 134
           end
           object Label5: TLabel
             AlignWithMargins = True
-            Left = 2
+            Left = 3
             Top = 247
-            Width = 386
+            Width = 384
             Height = 24
             Margins.Left = 0
             Margins.Right = 0
@@ -1256,9 +1187,9 @@ object MainForm: TMainForm
           end
           object LabelCash: TLabel
             AlignWithMargins = True
-            Left = 2
+            Left = 3
             Top = 274
-            Width = 386
+            Width = 384
             Height = 53
             Margins.Left = 0
             Margins.Right = 0
@@ -1279,17 +1210,15 @@ object MainForm: TMainForm
           end
           object Panel2: TAdvPanel
             AlignWithMargins = True
-            Left = 5
-            Top = 328
-            Width = 380
+            Left = 6
+            Top = 327
+            Width = 378
             Height = 57
             Align = alBottom
-            BevelOuter = bvNone
             Color = clWhite
             TabOrder = 0
             UseDockManager = True
-            Version = '2.5.4.1'
-            BorderColor = clNone
+            Version = '2.6.3.4'
             Caption.Color = 15658734
             Caption.ColorTo = clNone
             Caption.Font.Charset = DEFAULT_CHARSET
@@ -1347,7 +1276,7 @@ object MainForm: TMainForm
               Status.Appearance.Font.Name = 'Arial'
               Status.Appearance.Font.Style = []
               Caption = #1042#1099#1081#1090#1080
-              Color = 3816135
+              Color = 7107839
               ParentFont = False
               Picture.Data = {
                 89504E470D0A1A0A0000000D4948445200000020000000200806000000737A7A
@@ -1371,12 +1300,12 @@ object MainForm: TMainForm
                 89E3C7F14844BA44E49188ACEB64E2FEE734DB06FE0F00F06B031202E0D45E00
                 00000049454E44AE426082}
               TabOrder = 0
-              Version = '2.1.1.5'
+              Version = '2.2.3.1'
               OnClick = btn_cancelClick
-              TMSStyle = 20
+              TMSStyle = 8
             end
             object btn_pay: TAdvSmoothButton
-              Left = 190
+              Left = 188
               Top = 0
               Width = 190
               Height = 57
@@ -1405,18 +1334,18 @@ object MainForm: TMainForm
               Status.Appearance.Font.Name = 'Arial'
               Status.Appearance.Font.Style = []
               Caption = #1054#1087#1083#1072#1090#1072
-              Color = 1610253
+              Color = 6802194
               ParentFont = False
               TabOrder = 1
-              Version = '2.1.1.5'
+              Version = '2.2.3.1'
               OnClick = btn_payClick
-              TMSStyle = 20
+              TMSStyle = 8
             end
           end
           object Panel1: TPanel
-            Left = 2
+            Left = 3
             Top = 82
-            Width = 386
+            Width = 384
             Height = 74
             Align = alTop
             BevelOuter = bvNone
@@ -1426,7 +1355,7 @@ object MainForm: TMainForm
             object Panel5: TPanel
               Left = 0
               Top = 0
-              Width = 386
+              Width = 384
               Height = 98
               Align = alTop
               BevelOuter = bvNone
@@ -1435,10 +1364,10 @@ object MainForm: TMainForm
               TabOrder = 0
               object Label3: TLabel
                 AlignWithMargins = True
-                Left = 11
+                Left = 5
                 Top = 0
-                Width = 55
-                Height = 19
+                Width = 49
+                Height = 17
                 Margins.Left = 10
                 Margins.Top = 0
                 Margins.Right = 0
@@ -1446,7 +1375,7 @@ object MainForm: TMainForm
                 Caption = #1050#1083#1080#1077#1085#1090
                 Font.Charset = RUSSIAN_CHARSET
                 Font.Color = 10120775
-                Font.Height = -17
+                Font.Height = -15
                 Font.Name = 'Arial'
                 Font.Style = []
                 Font.Quality = fqClearTypeNatural
@@ -1454,20 +1383,21 @@ object MainForm: TMainForm
               end
               object LabelFIO: TLabel
                 AlignWithMargins = True
-                Left = 332
-                Top = 0
-                Width = 37
-                Height = 19
+                Left = 96
+                Top = 1
+                Width = 273
+                Height = 17
                 Margins.Left = 10
                 Margins.Top = 0
                 Margins.Right = 0
                 Margins.Bottom = 0
                 Alignment = taRightJustify
+                AutoSize = False
                 BiDiMode = bdLeftToRight
                 Caption = #1060#1048#1054
                 Font.Charset = RUSSIAN_CHARSET
                 Font.Color = 10120775
-                Font.Height = -17
+                Font.Height = -15
                 Font.Name = 'Arial'
                 Font.Style = []
                 Font.Quality = fqClearTypeNatural
@@ -1476,10 +1406,10 @@ object MainForm: TMainForm
               end
               object LabelScores2: TLabel
                 AlignWithMargins = True
-                Left = 360
+                Left = 361
                 Top = 18
-                Width = 9
-                Height = 19
+                Width = 8
+                Height = 17
                 Margins.Left = 10
                 Margins.Top = 0
                 Margins.Right = 0
@@ -1488,7 +1418,7 @@ object MainForm: TMainForm
                 Caption = '0'
                 Font.Charset = RUSSIAN_CHARSET
                 Font.Color = 10120775
-                Font.Height = -17
+                Font.Height = -15
                 Font.Name = 'Arial'
                 Font.Style = []
                 Font.Quality = fqClearTypeNatural
@@ -1496,10 +1426,10 @@ object MainForm: TMainForm
               end
               object Label9: TLabel
                 AlignWithMargins = True
-                Left = 11
+                Left = 5
                 Top = 18
-                Width = 58
-                Height = 19
+                Width = 52
+                Height = 17
                 Margins.Left = 10
                 Margins.Top = 0
                 Margins.Right = 0
@@ -1507,7 +1437,7 @@ object MainForm: TMainForm
                 Caption = #1041#1072#1083#1083#1086#1074
                 Font.Charset = RUSSIAN_CHARSET
                 Font.Color = 10120775
-                Font.Height = -17
+                Font.Height = -15
                 Font.Name = 'Arial'
                 Font.Style = []
                 Font.Quality = fqClearTypeNatural
@@ -1515,10 +1445,10 @@ object MainForm: TMainForm
               end
               object LabelBallCanT: TLabel
                 AlignWithMargins = True
-                Left = 11
+                Left = 5
                 Top = 37
-                Width = 167
-                Height = 19
+                Width = 147
+                Height = 17
                 Margins.Left = 10
                 Margins.Top = 0
                 Margins.Right = 0
@@ -1526,7 +1456,7 @@ object MainForm: TMainForm
                 Caption = #1044#1086#1089#1090#1091#1087#1085#1086' '#1082' '#1089#1087#1080#1089#1072#1085#1080#1102
                 Font.Charset = RUSSIAN_CHARSET
                 Font.Color = 10120775
-                Font.Height = -17
+                Font.Height = -15
                 Font.Name = 'Arial'
                 Font.Style = []
                 Font.Quality = fqClearTypeNatural
@@ -1534,10 +1464,10 @@ object MainForm: TMainForm
               end
               object LabelBallCan: TLabel
                 AlignWithMargins = True
-                Left = 360
+                Left = 361
                 Top = 37
-                Width = 9
-                Height = 19
+                Width = 8
+                Height = 17
                 Margins.Left = 10
                 Margins.Top = 0
                 Margins.Right = 0
@@ -1546,7 +1476,7 @@ object MainForm: TMainForm
                 Caption = '0'
                 Font.Charset = RUSSIAN_CHARSET
                 Font.Color = 10120775
-                Font.Height = -17
+                Font.Height = -15
                 Font.Name = 'Arial'
                 Font.Style = []
                 Font.Quality = fqClearTypeNatural
@@ -1554,10 +1484,10 @@ object MainForm: TMainForm
               end
               object Label6: TLabel
                 AlignWithMargins = True
-                Left = 11
+                Left = 5
                 Top = 57
-                Width = 269
-                Height = 19
+                Width = 241
+                Height = 17
                 Margins.Left = 10
                 Margins.Top = 0
                 Margins.Right = 0
@@ -1565,7 +1495,7 @@ object MainForm: TMainForm
                 Caption = #1055#1086#1076#1093#1086#1076#1103#1097#1077#1077' '#1082#1086#1083'-'#1074#1086' '#1089' '#1091#1095#1105#1090#1086#1084' '#1096#1072#1075#1072
                 Font.Charset = RUSSIAN_CHARSET
                 Font.Color = 10120775
-                Font.Height = -17
+                Font.Height = -15
                 Font.Name = 'Arial'
                 Font.Style = []
                 Font.Quality = fqClearTypeNatural
@@ -1573,10 +1503,10 @@ object MainForm: TMainForm
               end
               object LabelIncrement: TLabel
                 AlignWithMargins = True
-                Left = 360
+                Left = 361
                 Top = 57
-                Width = 9
-                Height = 19
+                Width = 8
+                Height = 17
                 Margins.Left = 10
                 Margins.Top = 0
                 Margins.Right = 0
@@ -1585,7 +1515,7 @@ object MainForm: TMainForm
                 Caption = '0'
                 Font.Charset = RUSSIAN_CHARSET
                 Font.Color = clRed
-                Font.Height = -17
+                Font.Height = -15
                 Font.Name = 'Arial'
                 Font.Style = []
                 Font.Quality = fqClearTypeNatural
@@ -1594,9 +1524,9 @@ object MainForm: TMainForm
             end
           end
           object Panel4: TPanel
-            Left = 2
+            Left = 3
             Top = 156
-            Width = 386
+            Width = 384
             Height = 88
             Align = alTop
             BevelOuter = bvNone
@@ -1607,7 +1537,7 @@ object MainForm: TMainForm
               AlignWithMargins = True
               Left = 0
               Top = 5
-              Width = 386
+              Width = 384
               Height = 24
               Margins.Left = 0
               Margins.Top = 5
@@ -1623,12 +1553,12 @@ object MainForm: TMainForm
               Font.Style = []
               Font.Quality = fqClearTypeNatural
               ParentFont = False
-              ExplicitWidth = 86
+              ExplicitWidth = 88
             end
             object Panel16: TPanel
               Left = 0
               Top = 34
-              Width = 386
+              Width = 384
               Height = 54
               Align = alClient
               BevelOuter = bvNone
@@ -1636,7 +1566,7 @@ object MainForm: TMainForm
               ParentBackground = False
               TabOrder = 0
               object btn_up_scroll: TAdvSmoothButton
-                Left = 336
+                Left = 334
                 Top = 0
                 Width = 50
                 Height = 54
@@ -1704,9 +1634,9 @@ object MainForm: TMainForm
                   A6E7E41F9C3A0000000049454E44AE426082}
                 TabOrder = 0
                 VerticalSpacing = 9
-                Version = '2.1.1.5'
+                Version = '2.2.3.1'
                 OnClick = btn_up_scrollClick
-                TMSStyle = 22
+                TMSStyle = 8
               end
               object btn_down_scroll: TAdvSmoothButton
                 Left = 0
@@ -1777,14 +1707,14 @@ object MainForm: TMainForm
                   6DCC6DCCFF88F96B00E804571084BCDBBD0000000049454E44AE426082}
                 TabOrder = 1
                 VerticalSpacing = 9
-                Version = '2.1.1.5'
+                Version = '2.2.3.1'
                 OnClick = btn_down_scrollClick
-                TMSStyle = 22
+                TMSStyle = 8
               end
               object SpinEdit1: TAdvEdit
                 Left = 50
                 Top = 0
-                Width = 286
+                Width = 284
                 Height = 54
                 Cursor = crHandPoint
                 AutoFocus = True
@@ -1822,16 +1752,13 @@ object MainForm: TMainForm
                 ValidChars = '0123456789'
                 Visible = True
                 OnKeyUp = SpinEdit1KeyUp
-                Version = '3.4.1.1'
+                Version = '4.0.4.4'
               end
             end
           end
         end
       end
     end
-  end
-  object qPayTypes: TFDQuery
-    Left = 32
   end
   object AdvPanelStyler1: TAdvPanelStyler
     Tag = 0
@@ -1987,7 +1914,7 @@ object MainForm: TMainForm
         Name = '03'
         Tag = 0
       end>
-    Version = '2.0.0.0'
+    Version = '2.1.1.0'
     Left = 304
     Top = 268
   end

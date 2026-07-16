@@ -1,291 +1,172 @@
+﻿{ Склейка между кассой Paloma365 и клиентом UDS v2.
+  Здесь только скучные обязанности: путь к DLL, версия, разбор суммы чека
+  и возврат результата в виде TMyResultStrings, который ждёт касса. }
 unit UFunc;
-{$WARNINGS OFF}
-{$HINTS OFF}
 
 interface
 
-uses Forms,Windows,UConst,MyCrypt,Classes,StdCtrls,SysUtils,Controls,Dialogs,ComCtrls,
-     Registry,UMyTJSONParser,{UCustomer,}UMainForm;
+uses
+  Winapi.Windows, System.SysUtils, Vcl.Forms,
+  UConst, Uds.Types, Uds.Client, Uds.Settings;
 
- function MyGreatFormModal(var Form; MyFormClass: TFormClass):boolean;
- function MyGetVersion(PluginName: string):string;
- function My_Dll_Path:string; stdcall;
- function MyParent:boolean; stdcall;
- function MyName:string;
- function MyFirstRun:boolean;
- function MySaveLogin(Z:string;U:string):boolean;
- function MySetCustomer(ORI:string;C:string):boolean;
- function RoundUp(X:Extended):Extended;
- function MyTestLogin(Login:string;Pas:string;URL:string):boolean;
- //***************************************************************************//
- function MyInit(AppHandle: THandle;XApiKey:string;URLAuthorize:string):boolean;
- //function MyRunCustomerParser(AppHandle: THandle):TMyResultStrings; StdCall;
- function MyRunCompanyParser(AppHandle: THandle):TMyResultStrings; StdCall;
- function MyRunPurchaseParser(AppHandle: THandle):TMyResultStrings; StdCall;
- function MyRunMain(AppHandle: THandle;Total:string;Executor:string):TMyResultStrings; StdCall;
+function My_Dll_Path: string; stdcall;
+function MyGetVersion(const APluginName: string): string;
+function MyName: string;
+function MyParent: Boolean; stdcall;
 
-//function showWebKassaErrors(JsonArray:TJSONArray;type_:String='show'):String;
+/// <summary>Плагин ещё не настроен (нет companyId или API-ключа).</summary>
+function MyFirstRun: Boolean;
+
+/// <summary>Клиент UDS с настройками из реестра. Вызывающий владеет объектом.</summary>
+function CreateUdsClient: TUdsClient;
+
+/// <summary>Сумма чека из строки: касса может прислать и с запятой, и с точкой.</summary>
+function ParseMoney(const AValue: string): Currency;
+
+/// <summary>Основной сценарий: показать экран кассира и вернуть результат.</summary>
+function MyRunMain(AppHandle: THandle; const ATotal, AExecutor: string): TMyResultStrings; stdcall;
+
 var
-  I: integer;
-  Registry: TRegistry;
-  Mutex : THandle;
-  MyJSONParser:TMyJSONParser;
+  Mutex: THandle;
 
 implementation
 
+uses
+  UMainForm;
 
-
-
-function MyGreatFormModal(var Form; MyFormClass: TFormClass):boolean;
-begin
- try
-  Result:=True;
-  //if Not Assigned(TForm(Form)) then
-                                   Application.CreateForm(MyFormClass, Form);
-  TForm(Form).ShowModal;
-  TForm(Form).Free;
- except
-  Result:=False;
- end;
-end;
-
-function MyGetVersion(PluginName: string):string;
+function My_Dll_Path: string; stdcall;
 var
-   PVer, DPchar: PChar;
-   MyPoint: Pointer;
-   PLen: Cardinal;
-   version: ^TVersionInfo;
-   DumD: DWORD;
-   LWord, HWord: Word;
+  FileName: array [0 .. MAX_PATH] of Char;
 begin
-  Result:='';
- try
-  DPchar := PChar(PluginName);
-  PVer := StrAlloc(getFileVersionInfoSize(DPchar, Plen));
-  getFileVersionInfo(DPChar, 0, 255, PVer);
-  VerQueryValue(Pver, '\', MyPoint, Plen);
-  Version := myPoint;
-  dumD  := Version.dwFileVersionMS;
-  hword := dumD shr 16;
-  lword := dumD and 255;
-  Result  := IntToStr(Hword) + '.' + IntToStr(LWord);
-  dumD  := Version.dwFileVersionLs;
-  hword := dumD shr 16;
-  lword := dumD and 255;
-  Result := Result + '.' + IntToStr(Hword) + '.' + IntToStr(lWord);
- except
- end;
-end;
-
-function My_Dll_Path:string; stdcall;
-var
-  FileName: array[0..MAX_PATH] of char;
-begin
-try
-  FillChar(FileName, sizeof(FileName), #0);
-  GetModuleFileName(hInstance, FileName, sizeof(FileName));
-  Result:=FileName;
-except
- Result:='C:\';
-end;
-end;
-
-function MyName:string;
-begin
- Result:=sMyVersion+' ('+MyGetVersion(My_Dll_Path)+')';
-end;
-
-function MyParent:boolean; stdcall;
-begin
- Result:=False;
- try
-  Mutex := CreateMutex(nil, False, 'paloma_win.exe');
-  if Mutex = 0 then Application.MessageBox('������!','������ �������', 48)
-  else if GetLastError = ERROR_ALREADY_EXISTS then Result:=True;
- except
- end;
-end;
-
-function MyFirstRun:boolean;
-var
- Reg: TRegistry;
-begin
- Result:=False;
- Reg := TRegistry.Create;
- try
-    Reg.RootKey := HKEY_CURRENT_USER;
-    if Not Reg.KeyExists(sRegPath) {Reg.OpenKeyReadOnly(sRegPath)} then
-     begin
-      Result:=True;
-     end
-     else
-      begin
-       Result:=False;
-       Reg.OpenKey(sRegPath, true);
-       VarAPIKey:=Reg.ReadString(sRegAPIKey);//xebi(Reg.ReadString(sRegAPIKey), FileKey);
-       VarURLMain:=xebi(Reg.ReadString(sRegURL), FileKey);
-      end;
-  finally
-    Reg.Free;
-  end;
-
-end;
-
-function MySaveLogin(Z:string;U:string):boolean;
-var
- Reg: TRegistry;
-begin
- Reg := TRegistry.Create;
- try
-  Reg.RootKey := HKEY_CURRENT_USER;
-
-  Reg.OpenKey(sRegPath, true);
-  Reg.WriteString(sRegAPIKey,Z{xebi(Z, FileKey)});
-
-  Reg.OpenKey(sRegPath, true);
-  Reg.WriteString(sRegURL,xebi(U, FileKey));
- finally
-  Reg.Free;
-  MessageDlg(sSaveOK, mtInformation, [mbOK], 0);
- end;
-end;
-
-function MyTestLogin(Login:string;Pas:string;URL:string):boolean;
-var
- MyJSONParserTemp:TMyJSONParser;
-begin
- Result:=False;
- MyJSONParserTemp:= TMyJSONParser.Create;
- try
-   MyJSONParserTemp.MainURL:=URL;
-  // if MyJSONParserTemp.PostLogin then Result:=True;
- finally
-   MyJSONParserTemp.Free;
- end;
-end;
-
-function MySetCustomer(ORI:string;C:string):boolean;
-begin
- try
-  Result:=True;
-  MyJSONParser.IDCustomer:=ORI;
-  MyJSONParser.PromoKod:=C;
-  MyJSONParser.CustomerIdPurchase:=ORI;
-  MyJSONParser.CodePurchase:=C;
- except
-  Result:=False;
- end;
-end;
-
-function RoundUp(X:Extended):Extended;
-begin
- if Frac(X)<>0 then Result:=Int(X)+1 else Result:=Int(X);
-end;
-
-//***************************************************************************//
-function MyInit(AppHandle: THandle;XApiKey:string;URLAuthorize:string):boolean;
-var
- s:String;
- i:word;
-begin
-
- try
-   Result:=False;
-   s:=My_Dll_Path;
-   for i:=Length(s) downto 1 do
-       if Copy(s,i,1)<>'\' then Delete(s,i,1)
-                           else break;
-   MyName;
-   Application.Handle := AppHandle;
-
-   if Not Assigned(MyJSONParser) then  MyJSONParser:= TMyJSONParser.Create;
-   MyJSONParser.SetNull;
-
-
-   MyJSONParser.XApiKey:=XApiKey;
-   MyJSONParser.MainURL:=URLAuthorize;
-   MyJSONParser.ErrorStatus:='';
-  // if Not(MyJSONParser.PostLogin) then exit;
-   Result:=True;
+  try
+    FillChar(FileName, SizeOf(FileName), #0);
+    GetModuleFileName(hInstance, FileName, Length(FileName));
+    Result := FileName;
   except
+    Result := '';
   end;
 end;
-///////////////////
-{function MyRunCustomerParser(AppHandle: THandle):TMyResultStrings; StdCall;
+
+function MyGetVersion(const APluginName: string): string;
+var
+  Size, Dummy: DWORD;
+  Buffer: TBytes;
+  FixedInfo: PVSFixedFileInfo;
+  Len: UINT;
 begin
- try
-  MyInit(AppHandle,VarAPIKey,VarURLMain);
- // MyGreatFormModal(CustomerForm,TCustomerForm);
+  Result := '';
+  if APluginName = '' then
+    Exit;
 
-  MyJSONParser.PostCustomerOperation;
+  Size := GetFileVersionInfoSize(PChar(APluginName), Dummy);
+  if Size = 0 then
+    Exit;
 
- except
- end;
-end; }
+  SetLength(Buffer, Size);
+  if not GetFileVersionInfo(PChar(APluginName), 0, Size, Buffer) then
+    Exit;
+  if not VerQueryValue(Buffer, '\', Pointer(FixedInfo), Len) then
+    Exit;
 
-function MyRunCompanyParser(AppHandle: THandle):TMyResultStrings; StdCall;
-begin
- try
-  MyInit(AppHandle,VarAPIKey,VarURLMain);
-//  MyGreatFormModal(CustomerForm,TCustomerForm);
-
-  MyJSONParser.PostCompanyOperation;
-
- except
- end;
+  Result := Format('%d.%d.%d.%d', [
+    HiWord(FixedInfo.dwFileVersionMS), LoWord(FixedInfo.dwFileVersionMS),
+    HiWord(FixedInfo.dwFileVersionLS), LoWord(FixedInfo.dwFileVersionLS)]);
 end;
 
-function MyRunPurchaseParser(AppHandle: THandle):TMyResultStrings; StdCall;
+function MyName: string;
 begin
- try
-  MyInit(AppHandle,VarAPIKey,VarURLMain);
-//  MyGreatFormModal(CustomerForm,TCustomerForm);
-
-  MyJSONParser.PostPurchaseOperation;
-
- except
- end;
+  Result := sMyVersion + ' (' + MyGetVersion(My_Dll_Path) + ')';
 end;
 
-function MyRunMain(AppHandle: THandle;Total:string;Executor:string):TMyResultStrings; StdCall;
-{var
-  tempPercent:real; }
+function MyParent: Boolean; stdcall;
 begin
- try
+  Result := False;
+  try
+    Mutex := CreateMutex(nil, False, 'paloma_win.exe');
+    if Mutex <> 0 then
+      Result := GetLastError = ERROR_ALREADY_EXISTS;
+  except
+    Result := False;
+  end;
+end;
+
+function MyFirstRun: Boolean;
+begin
+  Result := TUdsSettingsStore.NeedsSetup;
+end;
+
+function CreateUdsClient: TUdsClient;
+var
+  Saved: TUdsSettings;
+begin
+  Saved := TUdsSettingsStore.Load;
+  if not Saved.IsComplete then
+    raise EUdsTransportError.Create(sFirstRun);
+  Result := TUdsClient.Create(Saved.CompanyId, Saved.ApiKey, Saved.BaseUrl);
+end;
+
+function ParseMoney(const AValue: string): Currency;
+var
+  S: string;
+begin
+  S := Trim(AValue);
+  if S = '' then
+    raise EConvertError.Create(sNoMoney);
+
+  { Касса может прислать сумму и с запятой (русская локаль), и с точкой.
+    Приводим к одному виду и разбираем без оглядки на локаль. }
+  S := StringReplace(S, ',', '.', [rfReplaceAll]);
+  Result := StrToCurr(S, TFormatSettings.Invariant);
+end;
+
+function MyRunMain(AppHandle: THandle; const ATotal, AExecutor: string): TMyResultStrings; stdcall;
+var
+  Total, Cash: Currency;
+  ErrorText: string;
+begin
   SetLength(Result, 2);
-  MyInit(AppHandle,VarAPIKey,VarURLMain);
-  MyJSONParser.TotalPurchase:=Total;
-  MyJSONParser.CashierExternalIdPurchase:=Executor;
-  MyGreatFormModal(MainForm,TMainForm);
+  Result[0] := sError;
+  Result[1] := sError;
 
-  if (MyJSONParser.ErrorStatus<>sOK)or(MyJSONParser.ErrorStatus='') then
-   begin
-    Result[0]:=sError;
-    Result[1]:=MyJSONParser.ErrorStatus;
-   end
+  try
+    Application.Handle := AppHandle;
+
+    try
+      Total := ParseMoney(ATotal);
+    except
+      Result[1] := sNoMoney;
+      Exit;
+    end;
+
+    if Total <= 0 then
+    begin
+      Result[1] := sNoMoney;
+      Exit;
+    end;
+
+    if TMainForm.Execute(Total, AExecutor, Cash, ErrorText) then
+    begin
+      Result[0] := sOK;
+      { Кассе отдаём сумму в её локали — так же, как это делала версия под v1. }
+      Result[1] := CurrToStr(Cash);
+    end
     else
-     begin
-      Result[0]:=sOK;
-     { tempPercent:=0;
-      tempPercent:=(StrToFloat(MyJSONParser.CashPurchase)*100)/StrToFloat(Total);
-      tempPercent:=round(100-tempPercent);
-      Result[1]:=FloatToStr(tempPercent); } //������ ������� ������
-      Result[1]:=MyJSONParser.CashPurchase; //������ ������� � ������
-     end;
-
- except
- end;
+      Result[1] := ErrorText;
+  except
+    on E: Exception do
+      Result[1] := E.Message;
+  end;
 end;
-
-//***************************************************************************//
 
 initialization
-  if Not(MyParent) then
+  if not MyParent then
   begin
-   Application.MessageBox('�� ���������� Paloma365!','������ �������', 48);
-   Application.Terminate;
+    Application.MessageBox('Не является плагином Paloma365!', 'Ошибка запуска', MB_ICONWARNING);
+    Application.Terminate;
   end;
-finalization
-  if Mutex <> 0 then CloseHandle(Mutex);
-end.
 
+finalization
+  if Mutex <> 0 then
+    CloseHandle(Mutex);
+
+end.
