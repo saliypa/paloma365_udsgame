@@ -231,9 +231,10 @@ end;
 procedure TMainForm.ResetCustomer;
 begin
   FCode := '';
-  { Идемпотентность: nonce стабилен на всю оплату этого клиента, чтобы повтор
-    после потери ответа в сети вернул ту же операцию (UDS дедуплицирует по nonce),
-    а не провёл вторую. Обновляется на каждый новый поиск клиента — это новый чек. }
+  { Идемпотентность: nonce привязан к конкретной операции — к паре «клиент +
+    число списываемых баллов». Повтор после потери ответа в сети идёт с тем же
+    nonce и возвращает ту же операцию (UDS дедуплицирует по нему), а не проводит
+    вторую. Обновляется здесь (новый клиент = новый чек) и в SetPoints. }
   FNonce := NewNonce;
   FCustomer.Clear;
   FCalc.Clear;
@@ -300,6 +301,24 @@ begin
     FStep := Max(1, Int(FTotal / 100));
     FCash := Find.Purchase.Cash;
 
+    { GET /customers/find отдаёт расчёт с УЖЕ применённым списанием (points<>0),
+      а спиннер при этом стоит на 0 — «Итого» показывало сумму со списанием,
+      которого кассир не запрашивал. Считать cash самим нельзя (требование UDS),
+      поэтому спрашиваем у сервера расчёт для нулевого списания — ровно то же,
+      что происходило при ручном перенаборе «0» в поле «Списать». }
+    if FCalc.Points <> 0 then
+      try
+        FCalc := FClient.Calc(FCode, FCustomer.Uid, FTotal, 0);
+        FCash := FCalc.Cash;
+      except
+        on E: Exception do
+        begin
+          ShowCustomerPanel(False);
+          HandleApiError(E);
+          Exit;
+        end;
+      end;
+
     ShowCustomerPanel(True);
     RefreshCustomerView;
     RefreshMoneyView;
@@ -317,6 +336,14 @@ begin
     V := 0;
   if V > FMaxPoints then
     V := FMaxPoints;
+
+  { Другое число баллов — это другая операция, значит нужен и новый nonce.
+    Иначе так: «Оплатить» -> ответ потерялся -> кассир поменял баллы -> «Оплатить»
+    ещё раз -> UDS по старому nonce возвращает ПЕРВУЮ операцию, а касса получает
+    сумму, которой кассир на экране не видел. Повтор без изменений идёт с тем же
+    nonce — там дедупликация как раз и нужна. }
+  if V <> FPoints then
+    FNonce := NewNonce;
 
   FPoints := V;
   SpinEdit1.Text := CurrToStr(FPoints);
